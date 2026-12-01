@@ -1,0 +1,45 @@
+[
+  {
+    "slug": "money-business",
+    "name": "Money & business",
+    "blurb": "Payroll, accounting, financial planning, and HR. The people who keep a business running behind the scenes.",
+    "color": "navy"
+  },
+  {
+    "slug": "legal",
+    "name": "Legal",
+    "blurb": "Accident, family law, and estate planning and probate attorneys.",
+    "color": "slate"
+  },
+  {
+    "slug": "home-services",
+    "name": "Home services",
+    "blurb": "Inspection, electrical, pest control, painting, air conditioning, roofing, and kitchens. The trades every Treasure Coast home needs sooner or later.",
+    "color": "sea"
+  },
+  {
+    "slug": "real-estate-mortgage-insurance",
+    "name": "Real estate, mortgage & insurance",
+    "blurb": "Buying, financing, and protecting a home or business.",
+    "color": "sun"
+  },
+  {
+    "slug": "health-wellness",
+    "name": "Health & wellness",
+    "blurb": "Care that keeps business owners and their families going.",
+    "color": "coral"
+  },
+  {
+    "slug": "community-family",
+    "name": "Community & family services",
+    "blurb": "Services families lean on when it matters most.",
+    "color": "sand"
+  },
+  {
+    "slug": "inside-the-club",
+    "name": "Inside the club",
+    "blurb": "How the Wednesday breakfast works, from 30-second commercials to member presentations.",
+    "color": "navy",
+    "blogOnly": true
+  }
+]

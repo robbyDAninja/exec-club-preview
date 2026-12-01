@@ -1,0 +1,8 @@
+# Old addresses on today's site, sent to their new pages so existing links keep working.
+/our-members      /members/   301
+/event-calendar   /events/    301
+/blog/category    /blog/      302
+# Short addresses for the new section names.
+/network          /members/   302
+/visit            /events/    302
+/resources        /blog/      302

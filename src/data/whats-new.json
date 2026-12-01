@@ -1,0 +1,45 @@
+{
+  "_source": "Problems found on today's site, content/CURRENT-SITE.md (read Nov 30, 2026). Phrased neutrally on purpose.",
+  "items": [
+    {
+      "today": "The search-results description on the home page describes a different organization.",
+      "preview": "Every page has its own accurate title and description, written for local searches like \"payroll services Stuart FL\"."
+    },
+    {
+      "today": "A \"Member Blogs & Presentations\" heading with no blog behind it.",
+      "preview": "A resource center sorted by industry: articles, presentation recaps, and member spotlights. Each post links to the member's page."
+    },
+    {
+      "today": "The event calendar page is empty.",
+      "preview": "A \"Visit a meeting\" page with the weekly breakfast, a guest request form with a preferred Wednesday, a map, the presentation rotation, and upcoming presenters."
+    },
+    {
+      "today": "Member cards with mismatched category labels, a few wrong links, and photo descriptions about mountains and lakes.",
+      "preview": "One data file feeds the directory, member pages, and search. Fix a link once and it's fixed everywhere. Photos stay as tidy placeholders until members send their own."
+    },
+    {
+      "today": "Members have contact cards but no page of their own and no way to receive an inquiry.",
+      "preview": "Every member gets a landing page with a tagline, a current promotion, and an inquiry form that sends the lead straight to them (mocked in this preview)."
+    },
+    {
+      "today": "All-caps body text, a 2021 copyright, and \"Property Management\" listed twice under open professions.",
+      "preview": "Sentence case throughout, a current footer, and a clean open-professions list with an \"Is my seat open?\" checker."
+    },
+    {
+      "today": "One general contact route, which goes to a single member's business email.",
+      "preview": "A \"Contact the club\" form for general questions, plus a separate inquiry form on every member's page."
+    },
+    {
+      "today": "Old page addresses like /our-members and /event-calendar.",
+      "preview": "Those addresses redirect to the new pages, so old links and bookmarks keep working."
+    }
+  ],
+  "later": [
+    "Real form delivery to each member's inbox, with spam protection",
+    "A simple way for members to update their own page",
+    "Cartoon-style illustrations of members presenting around Stuart",
+    "Member interviews and a steady blog from weekly presentations",
+    "Domain and hosting move, analytics, and search setup",
+    "A newsletter sign-up, like today's \"Keep in Touch\" form"
+  ]
+}

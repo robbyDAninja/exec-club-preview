@@ -1,0 +1,14 @@
+{
+  "_source": "Rotation rules from content/CURRENT-SITE.md. The only named slot is Sergio Nativi's, which content/MEETING-FACTS.md gives as Dec 16 or Dec 23, unconfirmed. Every other name and date is a placeholder. Add a recap by setting \"recap\" to a blog post slug.",
+  "upcoming": [
+    { "when": "[Date TBD]", "type": "nonprofit", "member": null, "who": "[Local nonprofit — TBD]", "topic": "Nonprofit spotlight (first week of the month)", "recap": null },
+    { "when": "[Date TBD]", "type": "member", "member": null, "who": "[Member presenter — TBD]", "topic": "[Topic — TBD]", "recap": null },
+    { "when": "Dec 16 or Dec 23 (to be confirmed)", "type": "member", "member": "sergio-nativi", "who": null, "topic": "[Topic — to be supplied by Sergio]", "recap": null },
+    { "when": "[Date TBD]", "type": "member", "member": null, "who": "[Member presenter — TBD]", "topic": "[Topic — TBD]", "recap": null },
+    { "when": "[Date TBD]", "type": "nonprofit", "member": null, "who": "[Local nonprofit — TBD]", "topic": "Nonprofit spotlight (first week of the month)", "recap": null }
+  ],
+  "past": [
+    { "when": "[Date TBD]", "type": "member", "member": "sergio-nativi", "who": null, "topic": "Sample: Seasonal hiring and payroll", "recap": "seasonal-hiring-payroll-questions" },
+    { "when": "[Date TBD]", "type": "member", "member": "steven-enos", "who": null, "topic": "Sample: Treasure Coast summers and your AC", "recap": "treasure-coast-summer-ac-habits" }
+  ]
+}

@@ -1,0 +1,201 @@
+{
+  "_source": "content/CURRENT-SITE.md and content/MEETING-FACTS.md (Nov 30, 2026). Edit facts here only; every page reads from this file.",
+  "name": "Executive Club of Martin County",
+  "shortName": "Executive Club",
+  "logo": {
+    "src": "https://img1.wsimg.com/isteam/ip/30d7009a-0916-49d1-8724-12541875662e/Untitled%20design%20(3)-4fb8bd5.png",
+    "alt": "Executive Club of Martin County logo: a navy leaping marlin",
+    "note": "Hosted on the club's current site. Swap for a local, optimized copy before launch."
+  },
+  "shareImage": "https://img1.wsimg.com/isteam/ip/30d7009a-0916-49d1-8724-12541875662e/Untitled%20(1080%20%C3%97%20520%20px)%20(2).png",
+  "meeting": {
+    "day": "Wednesday",
+    "time": "7:45 AM",
+    "venue": "Berry Fresh Café",
+    "street": "1429 SE Federal Hwy",
+    "city": "Stuart",
+    "state": "FL",
+    "zip": "34994",
+    "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Berry+Fresh+Cafe+1429+SE+Federal+Hwy+Stuart+FL+34994",
+    "embedUrl": "https://www.google.com/maps?q=Berry+Fresh+Cafe,+1429+SE+Federal+Hwy,+Stuart,+FL+34994&output=embed"
+  },
+  "mailing": {
+    "line1": "Executive Club of Martin County",
+    "line2": "P.O. Box 2315",
+    "line3": "Stuart, FL 34995"
+  },
+  "contactEmail": "[club contact email — to confirm]",
+  "social": [
+    {
+      "label": "Facebook",
+      "url": "https://www.facebook.com/Executiveclubofmartincounty"
+    },
+    {
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/company/93812554"
+    }
+  ],
+  "mission": "To support a strong network of member associates who market and promote one another's businesses, so we can provide and exchange quality business referrals. We focus on the business development of our members rather than a highly structured and punitive set of rules.",
+  "missionInvite": "Join the members of the Executive Club of Martin County for a breakfast that is sure to be good for your wealth.",
+  "positioning": [
+    "Martin County's premier business leads referral group.",
+    "We maintain exclusivity within the group by admitting only one member per industry or profession.",
+    "We focus on promoting one another's businesses rather than adhering to a highly structured and punitive set of rules."
+  ],
+  "advantages": [
+    {
+      "title": "A noncompetitive room",
+      "text": "A noncompetitive, comfortable atmosphere and a spirit of camaraderie."
+    },
+    {
+      "title": "Direct access",
+      "text": "Direct access to people who may buy your product or service."
+    },
+    {
+      "title": "Weekly frequency",
+      "text": "Meetings often enough to keep your profile up and your participation real."
+    }
+  ],
+  "whyJoin": [
+    {
+      "title": "Exclusivity",
+      "text": "One member per industry or profession. When you're at the table, your profession is yours."
+    },
+    {
+      "title": "Referrals",
+      "text": "Members market and promote one another's businesses and exchange quality referrals every week."
+    },
+    {
+      "title": "Support",
+      "text": "Business support and information from people who run businesses here, plus member alerts about Chamber, Downtown Business Association, and other local events."
+    },
+    {
+      "title": "Education",
+      "text": "A 10-minute member presentation most weeks, so you learn how other local businesses work and what a good referral looks like for each of them."
+    }
+  ],
+  "menu": [
+    {
+      "item": "30-second commercials",
+      "detail": "Every member, every week"
+    },
+    {
+      "item": "10-minute member presentation",
+      "detail": "Every week except the first of the month"
+    },
+    {
+      "item": "Nonprofit spotlight",
+      "detail": "First week of each month, a local nonprofit shares its work"
+    },
+    {
+      "item": "Quality business referrals",
+      "detail": "The main course"
+    },
+    {
+      "item": "Fines and penalties",
+      "detail": "Not on the menu. There are none."
+    }
+  ],
+  "howItWorks": [
+    {
+      "title": "30-second commercials",
+      "text": "Each member gets a 30-second commercial every week."
+    },
+    {
+      "title": "The weekly 10-minute presentation",
+      "text": "Every week except the first of the month, one member gives a 10-minute presentation about their business and the referrals they want."
+    },
+    {
+      "title": "Nonprofit spotlight",
+      "text": "The first week of each month is reserved for a local nonprofit to share its work."
+    },
+    {
+      "title": "Member alerts",
+      "text": "Members hear about Chamber, Downtown Business Association, and other local events."
+    },
+    {
+      "title": "Social events",
+      "text": "Mixers, holiday gatherings, and other organizations' mixers and fundraisers."
+    }
+  ],
+  "leadership": {
+    "intro": "The club is run by its most active members, and the board brings its own business experience to the table.",
+    "roles": [
+      {
+        "role": "President",
+        "name": "[Name — to be confirmed]"
+      },
+      {
+        "role": "Vice-President",
+        "name": "[Name — to be confirmed]"
+      },
+      {
+        "role": "Secretary",
+        "name": "[Name — to be confirmed]"
+      },
+      {
+        "role": "Treasurer",
+        "name": "[Name — to be confirmed]"
+      },
+      {
+        "role": "Immediate past President",
+        "name": "[Name — to be confirmed]"
+      }
+    ],
+    "terms": "Officers serve January through December. Nominations happen at the first December meeting and elections at the second. The Executive Board is the four officers plus the immediate past President.",
+    "qualityReview": "A Quality Review Committee (the board) handles any concerns about referral quality."
+  },
+  "conduct": [
+    {
+      "heading": "Every week",
+      "items": [
+        "Each member gets a 30-second commercial every week.",
+        "Every week except the first of the month, one member gives a 10-minute presentation about their business and the referrals they want.",
+        "The first week of each month is reserved for a local nonprofit to share its work."
+      ]
+    },
+    {
+      "heading": "Membership",
+      "items": [
+        "One member per profession.",
+        "Guests can attend up to three breakfasts before committing. A guest visit opens that profession's slot for consideration.",
+        "Applicants attend 3 meetings, submit an application with a deposit at the second, give a 5-minute presentation by the third, and then members vote by email."
+      ]
+    },
+    {
+      "heading": "Leadership",
+      "items": [
+        "President, Vice-President, Secretary, and Treasurer each serve January through December.",
+        "Nominations are taken at the first December meeting; elections are held at the second.",
+        "The Executive Board is the four officers plus the immediate past President.",
+        "A Quality Review Committee (the board) handles referral-quality concerns."
+      ]
+    },
+    {
+      "heading": "Social",
+      "items": [
+        "Social events include mixers, holiday gatherings, and other organizations' mixers and fundraisers.",
+        "There are no fines or penalties."
+      ]
+    }
+  ],
+  "guestVisits": "Guests can attend up to three breakfasts before committing. A guest visit opens that profession's slot for consideration.",
+  "applicationSteps": [
+    {
+      "title": "Visit as a guest",
+      "text": "Come to breakfast. You can attend up to three meetings before you commit."
+    },
+    {
+      "title": "Apply at your second meeting",
+      "text": "Submit your application, with a deposit, at your second meeting. Ask us about membership."
+    },
+    {
+      "title": "Give a 5-minute presentation",
+      "text": "By your third meeting, tell the room about your business in five minutes."
+    },
+    {
+      "title": "Members vote",
+      "text": "Members vote by email. If the vote goes your way, the seat is yours."
+    }
+  ]
+}

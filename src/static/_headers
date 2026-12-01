@@ -1,0 +1,9 @@
+# Cloudflare Pages response headers for the preview.
+# X-Robots-Tag backs up the noindex meta tag, and also covers files that have no HTML (CSS, JS, SVG).
+/*
+  X-Robots-Tag: noindex
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+/assets/*
+  Cache-Control: public, max-age=3600
