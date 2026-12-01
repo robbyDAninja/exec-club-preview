@@ -13,10 +13,10 @@ export function pageHero({ eyebrow, title, lede, crumbs = [], u, extra = '' }) {
         )
         .join('')}</ol></nav>`
     : '';
-  return `<section class="page-hero on-dark">
+  return `<section class="page-hero">
   <div class="wrap">
     ${crumbHtml}
-    ${eyebrow ? `<p class="eyebrow">${esc(eyebrow)}</p>` : ''}
+    ${eyebrow ? `<p class="kicker">${esc(eyebrow)}</p>` : ''}
     <h1>${title}</h1>
     ${lede ? `<p class="lede">${lede}</p>` : ''}
     ${extra}

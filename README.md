@@ -1,4 +1,4 @@
-**Version:** 2.1
+**Version:** 2.2
 **Last updated:** 2026-12-01
 
 # Executive Club of Martin County: website preview
@@ -46,12 +46,12 @@ Publishing is an admin decision. Nothing in this repository publishes on its own
 
 - **Data in plain files.** Club facts, members, open professions, presenters and categories are JSON. Posts and member page copy are markdown. An AI or a careful person can edit them without touching the design.
 - **No dependencies on purpose.** No `node_modules`, no framework upgrades to own, and nothing to patch. If the site ever outgrows this, the templates port to a site generator such as Eleventy almost line for line, and the data files stay as they are.
-- **Fast and accessible.** One stylesheet and one small script, which handles the menu, directory filter, spotlight, seat checker, guest-date list, map-on-request and mocked forms. Every page reads fine without JavaScript.
-- **External requests:** Google Fonts (Newsreader, Atkinson Hyperlegible, Sofia Sans Condensed, Kalam), loaded without blocking the page. Google Maps loads only when a visitor taps "Show the map." The club logo is stored locally in `src/assets/img/`.
+- **Fast and accessible.** One stylesheet and one small script, which handles the menu, directory filter, seat checker, guest-date list, map-on-request and mocked forms. Every page reads fine without JavaScript.
+- **External requests:** Google Fonts (Atkinson Hyperlegible Next, one family for everything), loaded without blocking the page. Google Maps loads only when a visitor taps "Show the map." The club logo is stored locally in `src/assets/img/`.
 
 ## Look
 
-Deep navy and champagne gold on warm ivory, with serif headlines. The club's marlin logo is unchanged; only the empty margin around it was trimmed.
+Plain and easy to read: navy text and a champagne-gold button on white, one typeface (Atkinson Hyperlegible Next, made for legibility), and no decoration. The home page centers on the member list, with open seats shown as blank lines. The club's marlin logo is unchanged; only the empty margin around it was trimmed.
 
 ## Files
 
@@ -77,3 +77,4 @@ src/static/          favicon.svg, _headers, _redirects
 | 1.0 | 2026-11-30 | Major | Created with the claude build. |
 | 2.0 | 2026-12-01 | Major | Friday polish: Sergio's seven sections and naming, navy and gold, local logo. Editing instructions moved to AGENTS.md and the site-maintenance skill (one source); added ONBOARDING.md and the Git deploy path. |
 | 2.1 | 2026-12-01 | Minor | Made it fit a public repository: removed internal file and approval references (they live in BUILD-LOG.md, which stays out of the repository). |
+| 2.2 | 2026-12-01 | Minor | Simpler look: one typeface on white, no all-caps labels or decoration, and a four-part home page built around the member list. |

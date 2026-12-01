@@ -1,7 +1,7 @@
 // One function per page type. Each returns { path, nav, title, description, body }.
 // `ctx` carries the data (club, members, posts, ...) and `ctx.u`, the URL helper for that page.
 import { esc, val, ph, callName } from '../lib/html.mjs';
-import { icon, penArrow, sunrise } from './icons.mjs';
+import { icon } from './icons.mjs';
 import { logoImg } from './layout.mjs';
 import {
   porthole, pageHero, memberCard, availableCard, postCard, postType, POST_TYPES,
@@ -11,197 +11,79 @@ import {
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const memberLink = (m, u) => `<a href="${u(`/members/${m.slug}/`)}">${esc(m.name)}</a>`;
 
-function ticket(club, u) {
-  const m = club.meeting;
-  return `<section class="ticket" aria-labelledby="next-title">
-  <div class="ticket-stub" aria-hidden="true"><span class="day">Wed</span><span class="time">7:45</span><span class="ampm">AM</span></div>
-  <div class="ticket-body">
-    <h2 id="next-title">Next breakfast</h2>
-    <p class="ticket-when">This ${esc(m.day)}, ${esc(m.time)}</p>
-    <p class="ticket-where"><strong>${esc(m.venue)}</strong>${esc(m.street)}, ${esc(m.city)}, ${esc(m.state)} ${esc(m.zip)}</p>
-    <div class="actions">
-      <a class="btn btn-primary btn-small" href="${esc(m.mapsUrl)}" rel="noopener">${icon.pin}Get directions</a>
-      <a class="btn btn-secondary btn-small" href="${u('/events/#guest')}">Request a guest visit</a>
-    </div>
-    <p class="ticket-fine">Guests can attend up to three breakfasts before committing.</p>
-  </div>
-</section>`;
-}
-
 /* ---------------- Home ---------------- */
 export function home(ctx) {
-  const { club, u, members, posts, open, categories, groupOf } = ctx;
-  const groups = categories.filter((c) => !c.blogOnly);
-  const teaserOpen = ['Architect', 'Dentist', 'Florist', 'Photographer', 'Handyman', 'Physical therapy'];
-  // On phones the chart shows the first PHONE_SEATS members plus two summary seats (CSS hides .seat-extra).
-  const PHONE_SEATS = 6;
-  const seats = [
-    ...members.map(
-      (m, i) => `<li${i >= PHONE_SEATS ? ' class="seat-extra"' : ''}><a class="seat" href="${u(`/members/${m.slug}/`)}"><span class="seat-what">${esc(cap(m.category))}</span><span class="seat-who">${esc(m.name)}</span></a></li>`
+  const { club, u, members, open } = ctx;
+  const m = club.meeting;
+  // The table: every member by profession, then a few open seats drawn as blank lines.
+  // Phones show the first PHONE_ROWS members and PHONE_OPEN open seats; the rest are a tap away.
+  const PHONE_ROWS = 8;
+  const PHONE_OPEN = 3;
+  const byProfession = [...members].sort((a, b) => a.category.localeCompare(b.category));
+  const openNames = open.professions.map((p) => p.name);
+  const teaser = ['Architect', 'Dentist', 'Florist', 'Photographer', 'Handyman', 'Physical therapy'].filter((n) => openNames.includes(n));
+  const rows = [
+    ...byProfession.map(
+      (mm, i) => `<li${i >= PHONE_ROWS ? ' class="r-extra"' : ''}><span class="r-what">${esc(cap(mm.category))}</span><a class="r-who" href="${u(`/members/${mm.slug}/`)}">${esc(mm.name)}</a></li>`
     ),
-    `<li class="seat-phone-only"><a class="seat" href="${u('/members/')}"><span class="seat-what">And ${members.length - PHONE_SEATS} more</span><span class="seat-who">See every member</span></a></li>`,
-    ...teaserOpen.map(
-      (p) => `<li class="seat-extra"><a class="seat seat-open" href="${u('/membership/#open-professions')}"><span class="seat-what">Open seat</span><span class="seat-who">${esc(p)}</span></a></li>`
+    `<li class="r-phone-only"><span class="r-what">And ${members.length - PHONE_ROWS} more members</span><a class="r-who" href="${u('/members/')}">See all ${members.length}</a></li>`,
+    ...teaser.map(
+      (name, i) => `<li class="is-open${i >= PHONE_OPEN ? ' r-extra' : ''}"><span class="r-what">${esc(name)}</span><a class="r-who r-blank" href="${u('/membership/#open-professions')}">Open seat</a></li>`
     ),
-    `<li><a class="seat seat-open" href="${u('/membership/#open-professions')}"><span class="seat-what">And more</span><span class="seat-who"><span class="seat-extra-inline">+${open.professions.length - teaserOpen.length}</span><span class="seat-phone-inline">${open.professions.length}</span> open professions</span></a></li>`,
   ].join('');
 
-  const slides = members
-    .map((m, i) => {
-      const g = groupOf(m);
-      return `<div class="spot-slide spot-card${i === 0 ? ' is-active' : ''}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${members.length}: ${esc(m.name)}">
-  <div>${porthole(m, g, 'porthole-lg')}</div>
-  <div>
-    <span class="tag">${esc(cap(m.category))}</span>
-    <h3>${esc(m.name)}</h3>
-    <p class="spot-meta">${esc(m.business)} &middot; ${esc(m.town)}</p>
-    <div class="spot-slots">
-      <p class="slot mb-0"><span class="slot-label">Tagline</span>${ph('Member tagline — to be supplied')}</p>
-      <p class="slot mb-0"><span class="slot-label">Current promotion</span>${ph('Current promotion — to be supplied')}</p>
-    </div>
-    <div class="actions">
-      <a class="btn btn-primary btn-small" href="${u(`/members/${m.slug}/`)}">View page<span class="sr-only"> for ${esc(m.name)}</span></a>
-      <a class="btn btn-secondary btn-small" href="${u(`/members/${m.slug}/#inquiry`)}">Send ${esc(callName(m.name))} an inquiry</a>
-    </div>
-  </div>
-</div>`;
-    })
-    .join('');
-
-  const latest = [...posts].sort((a, b) => a.order - b.order).slice(0, 3);
-
   const body = `
-<section class="hero on-dark">
-  <div class="wrap hero-grid">
+<section class="intro">
+  <div class="wrap intro-grid">
     <div>
-      <p class="eyebrow">Business referrals &middot; Stuart, Florida</p>
-      <h1>Stuart's Wednesday <span class="pen-underline">breakfast</span> for business referrals.</h1>
+      <h1>Stuart's Wednesday breakfast for business referrals.</h1>
       <p class="lede">The Executive Club of Martin County is a group of local owners and pros who market and promote one another's businesses. One member per profession, every Wednesday morning.</p>
       <div class="actions">
-        <a class="btn btn-gold" href="${u('/members/')}">Explore our network ${icon.arrow}</a>
-        <a class="btn btn-ghost-light" href="${u('/events/')}">Visit a meeting</a>
+        <a class="btn btn-gold" href="${u('/events/')}">Visit a meeting</a>
+        <a class="btn btn-secondary" href="${u('/members/')}">Explore our network</a>
       </div>
-      <ul class="hero-proof" aria-label="At a glance">
-        <li>One member per profession</li>
-        <li>Wednesdays at 7:45 AM</li>
-        <li>No fines or penalties</li>
-      </ul>
     </div>
-    <div class="hero-art">
-      ${sunrise}
-      <p class="hero-note hand" aria-hidden="true">good for your wealth!${penArrow}</p>
-      ${ticket(club, u)}
-    </div>
+    <section class="next" aria-labelledby="next-title">
+      <h2 id="next-title">Next breakfast</h2>
+      <p class="next-when">${esc(m.day)}, ${esc(m.time)}</p>
+      <p class="next-where"><strong>${esc(m.venue)}</strong><br>${esc(m.street)}<br>${esc(m.city)}, ${esc(m.state)} ${esc(m.zip)}</p>
+      <p class="mb-0"><a href="${esc(m.mapsUrl)}" rel="noopener">Get directions</a></p>
+    </section>
   </div>
 </section>
 
-<section class="section section-white find-band" aria-labelledby="find-title">
+<section class="section" aria-labelledby="table-title">
   <div class="wrap">
-    <p class="eyebrow">The Executive Network</p>
-    <h2 id="find-title">Discover our professionals.</h2>
-    <div class="chips">
-      ${groups
-        .map((g) => {
-          const n = members.filter((m) => m.group === g.slug).length;
-          return `<a class="chip-link" href="${u(`/members/?group=${g.slug}`)}">${esc(g.name)} <span class="n">(${n})</span></a>`;
-        })
-        .join('')}
-      <a class="chip-link" href="${u('/members/')}">All members <span class="n">(${members.length})</span></a>
-    </div>
-  </div>
-</section>
-
-<section class="section section-navy on-dark" aria-labelledby="menu-title">
-  <div class="wrap menu-grid">
-    <div class="section-head">
-      <p class="eyebrow">How a Wednesday works</p>
-      <h2 id="menu-title">On the menu every Wednesday.</h2>
-      <p>Breakfast at ${esc(club.meeting.venue)}, a room full of people who want to send you business, and a format that keeps things moving. We focus on promoting one another's businesses, not on a rulebook.</p>
-      <a class="link-arrow" href="${u('/how-referrals-work/')}">How referrals work ${icon.arrow}</a>
-    </div>
-    <div class="menu-board">
-      <p class="menu-title" aria-hidden="true">The Wednesday menu</p>
-      <ul class="menu-list" aria-label="What happens at a meeting">
-        ${club.menu
-          .map(
-            (row, i) =>
-              `<li${i === club.menu.length - 1 ? ' class="is-strike"' : ''}><span class="menu-item">${esc(row.item)}</span><span class="menu-leader" aria-hidden="true"></span><span class="menu-detail">${esc(row.detail)}</span></li>`
-          )
-          .join('')}
-      </ul>
-    </div>
-  </div>
-</section>
-
-<section class="section section-sand" aria-labelledby="table-title">
-  <div class="wrap table-grid">
-    <div class="section-head">
-      <p class="eyebrow">Who's at the table</p>
+    <div class="roster-head">
       <h2 id="table-title">One seat per profession.</h2>
-      <p>We admit <span class="pen-circle">only one member</span> per industry or profession. When you're at the table, your profession is yours, and the whole room knows who to send that business to.</p>
-      <div class="actions">
-        <a class="btn btn-primary" href="${u('/members/')}">Explore our network</a>
-        <a class="btn btn-secondary" href="${u('/membership/#check')}">Is my seat open?</a>
-      </div>
+      <p>We admit only one member per industry or profession. When you're at the table, your profession is yours, and the whole room knows who to send that business to.</p>
     </div>
+    <ul class="roster" aria-label="Seats at the table">${rows}</ul>
+    <p class="roster-foot">${members.length} seats taken. ${open.professions.length} professions open, as listed on today's site (to be confirmed).</p>
+    <div class="actions">
+      <a class="btn btn-secondary" href="${u('/members/')}">Explore our network</a>
+      <a class="btn btn-quiet" href="${u('/membership/#check')}">Is my seat open?</a>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tint" aria-labelledby="menu-title">
+  <div class="wrap two-up">
     <div>
-      <div class="tabletop">
-        <ul class="seats" aria-label="Seats at the table">${seats}</ul>
-        <p class="table-legend"><span><i class="swatch" aria-hidden="true"></i> Taken</span><span><i class="swatch swatch-open" aria-hidden="true"></i> Open, as listed on today's site (to be confirmed)</span></p>
-      </div>
+      <h2 id="menu-title">How a Wednesday works.</h2>
+      <p>Breakfast at ${esc(m.venue)}, a room full of people who want to send you business, and a format that keeps things moving. We focus on promoting one another's businesses, not on a rulebook.</p>
+      <p class="mb-0"><a class="link-strong" href="${u('/how-referrals-work/')}">How referrals work</a></p>
     </div>
+    <dl class="agenda">${club.menu.map((r) => `<div><dt>${esc(r.item)}</dt><dd>${esc(r.detail)}</dd></div>`).join('')}</dl>
   </div>
 </section>
 
-<section class="section section-white" aria-labelledby="spot-title">
+<section class="section" aria-labelledby="chair-title">
   <div class="wrap">
-    <div class="section-head">
-      <p class="eyebrow">Member spotlight</p>
-      <h2 id="spot-title">Every member gets a banner.</h2>
-      <p>A tagline and a current promotion for each member, rotating here on the home page. Members supply their own; until then you'll see the slots.</p>
-    </div>
-    <div class="spotlight" data-spotlight role="region" aria-roledescription="carousel" aria-labelledby="spot-title">
-      <div class="spot-slides" aria-live="off">${slides}</div>
-      <div class="spot-controls">
-        <button class="icon-btn" type="button" data-spot-prev>${icon.prev}<span class="sr-only">Previous member</span></button>
-        <button class="icon-btn" type="button" data-spot-pause aria-pressed="false">${icon.pause}<span class="label">Pause</span></button>
-        <button class="icon-btn" type="button" data-spot-next>${icon.next}<span class="sr-only">Next member</span></button>
-        <span class="spot-count" aria-hidden="true">1 of ${members.length}</span>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section" aria-labelledby="blog-title">
-  <div class="wrap">
-    <div class="section-head">
-      <p class="eyebrow">From the resource center</p>
-      <h2 id="blog-title">Presentations, turned into posts.</h2>
-      <p>Most Wednesdays a member spends ten minutes on their business. Those talks become short posts, sorted by industry. Entertaining, useful, and local; never a sales pitch.</p>
-    </div>
-    <div class="grid grid-3 home-posts">${latest.map((p) => postCard(p, ctx)).join('')}</div>
-    <p class="mt-2"><a class="link-arrow" href="${u('/blog/')}">Visit the resource center ${icon.arrow}</a></p>
-  </div>
-</section>
-
-<section class="section section-sand" aria-labelledby="chair-title">
-  <div class="wrap">
-    <div class="cta-band on-dark">
-      <div>
-        <h2 id="chair-title">Pull up a chair.</h2>
-        <p>Visit as a guest for up to three breakfasts before you decide. If your profession is open, the seat could be yours.</p>
-        <div class="actions">
-          <a class="btn btn-gold" href="${u('/events/#guest')}">Request a guest visit</a>
-          <a class="btn btn-ghost-light" href="${u('/membership/#open-professions')}">See open professions</a>
-        </div>
-      </div>
-      <div>
-        <h3 class="open-title">Open professions <span>(sample, to be confirmed)</span></h3>
-        <ul class="open-chips">
-          ${open.professions.slice(0, 12).map((p, i) => `<li${i >= 6 ? ' class="chip-extra"' : ''}>${esc(p.name)}</li>`).join('')}
-          <li class="more"><span class="seat-extra-inline">+${open.professions.length - 12}</span><span class="seat-phone-inline">+${open.professions.length - 6}</span> more</li>
-        </ul>
-      </div>
+    <div class="closing">
+      <h2 id="chair-title">Pull up a chair.</h2>
+      <p>Visit as a guest for up to three breakfasts before you decide. If your profession is open, the seat could be yours.</p>
+      <div class="actions"><a class="btn btn-gold" href="${u('/events/#guest')}">Request a guest visit</a></div>
     </div>
   </div>
 </section>`;
@@ -237,7 +119,6 @@ export function about(ctx) {
   const body = `
 ${pageHero({
   u,
-  eyebrow: 'About and leadership',
   title: 'Camaraderie first. Referrals follow.',
   lede: `${esc(club.positioning[0])} Local owners and pros who meet every Wednesday to market and promote one another's businesses.`,
 })}
@@ -246,7 +127,7 @@ ${pageHero({
     <div class="prose">
       <h2 id="mission-title">Our mission</h2>
       <p style="font-size:1.2rem">${esc(club.mission)}</p>
-      <p class="hand" style="font-size:1.6rem">${esc(club.missionInvite)}</p>
+      <p class="lede">${esc(club.missionInvite)}</p>
     </div>
     <div class="card center logo-card">
       ${logoImg(u, 'large', '', club.logo.alt)}
@@ -257,10 +138,9 @@ ${pageHero({
 <section class="section section-white" id="how-it-works" aria-labelledby="how-title">
   <div class="wrap split">
     <div class="section-head">
-      <p class="eyebrow">How it works</p>
       <h2 id="how-title">Short, regular, and useful.</h2>
       <p>The format is simple on purpose. Members show up every week, hear from one another, and send business where it belongs.</p>
-      <a class="link-arrow" href="${u('/events/')}">Meeting time and place ${icon.arrow}</a>
+      <a class="link-arrow" href="${u('/events/')}">Meeting time and place</a>
     </div>
     <ul class="feature-list">
       ${club.howItWorks.map((h, i) => `<li><span class="dot" aria-hidden="true">${i + 1}</span><div><h3>${esc(h.title)}</h3><p>${esc(h.text)}</p></div></li>`).join('')}
@@ -270,7 +150,6 @@ ${pageHero({
 <section class="section section-sand" aria-labelledby="adv-title">
   <div class="wrap">
     <div class="section-head">
-      <p class="eyebrow">Membership advantages</p>
       <h2 id="adv-title">Why members stay.</h2>
     </div>
     <div class="grid grid-3">
@@ -281,7 +160,6 @@ ${pageHero({
 <section class="section" id="leadership" aria-labelledby="lead-title">
   <div class="wrap">
     <div class="section-head">
-      <p class="eyebrow">Leadership</p>
       <h2 id="lead-title">Run by its most active members.</h2>
       <p>${esc(L.intro)}</p>
     </div>
@@ -294,7 +172,6 @@ ${pageHero({
 <section class="section section-white" aria-labelledby="conduct-title">
   <div class="wrap split">
     <div class="prose">
-      <p class="eyebrow">Code of conduct</p>
       <h2 id="conduct-title">The short version.</h2>
       <ul>
         <li>One member per profession.</li>
@@ -329,7 +206,6 @@ export function conduct(ctx) {
 ${pageHero({
   u,
   crumbs: [{ label: 'About', href: '/about/' }, { label: 'Code of conduct' }],
-  eyebrow: 'Code of conduct',
   title: 'The rules, in plain English.',
   lede: 'We focus on promoting one another\'s businesses rather than adhering to a highly structured and punitive set of rules. Here is what the rules do cover.',
 })}
@@ -360,7 +236,6 @@ export function membership(ctx) {
   const body = `
 ${pageHero({
   u,
-  eyebrow: 'Membership',
   title: 'Your profession. Your seat.',
   lede: 'We admit one member per industry or profession. Come to breakfast as a guest, see how it works, and if your seat is open, it could be yours.',
   extra: `<div class="actions mt-1"><a class="btn btn-gold" href="${u('/events/#guest')}">Request a guest visit</a><a class="btn btn-ghost-light" href="#open-professions">See open professions</a></div>`,
@@ -368,7 +243,6 @@ ${pageHero({
 <section class="section" aria-labelledby="why-title">
   <div class="wrap">
     <div class="section-head">
-      <p class="eyebrow">Why join</p>
       <h2 id="why-title">Four reasons owners pull up a chair.</h2>
     </div>
     <div class="grid grid-2">
@@ -379,7 +253,6 @@ ${pageHero({
 <section class="section section-white" id="open-professions" aria-labelledby="open-title">
   <div class="wrap split">
     <div>
-      <p class="eyebrow">Open professions</p>
       <h2 id="open-title">Seats still open.</h2>
       <p><strong>${esc(open.status)}.</strong> As listed on today's site. The club will confirm the current list.</p>
       <ul class="list-cols">
@@ -394,7 +267,6 @@ ${pageHero({
 <section class="section" id="apply" aria-labelledby="apply-title">
   <div class="wrap">
     <div class="section-head">
-      <p class="eyebrow">How to join</p>
       <h2 id="apply-title">Four steps from guest to member.</h2>
       <p>${esc(club.guestVisits)}</p>
     </div>
@@ -439,7 +311,6 @@ export function events(ctx) {
   const body = `
 ${pageHero({
   u,
-  eyebrow: 'Visit a meeting',
   title: `Every ${esc(m.day)}, ${esc(m.time)}.`,
   lede: `Breakfast at ${esc(m.venue)} in ${esc(m.city)}. Guests are welcome for up to three breakfasts before deciding anything.`,
   extra: `<div class="actions mt-1"><a class="btn btn-gold" href="#guest">Request a guest visit</a><a class="btn btn-ghost-light" href="${esc(m.mapsUrl)}" rel="noopener">${icon.pin}Get directions</a></div>`,
@@ -449,14 +320,12 @@ ${pageHero({
     <div class="form-card">${guestForm()}</div>
     <div class="stack">
       <div class="prose">
-        <p class="eyebrow">What to expect</p>
         <h2 id="expect-title">Come have breakfast with us.</h2>
         <ul>
           <li>Every member gives a 30-second commercial, so you'll hear who's in the room and what they do.</li>
           <li>Most weeks, one member gives a 10-minute presentation. The first Wednesday of the month belongs to a local nonprofit.</li>
           <li>Guests can attend up to three breakfasts before committing, and a guest visit opens that profession's slot for consideration.</li>
         </ul>
-        <p class="hand">bring business cards &amp; an appetite</p>
       </div>
       <ul class="quick-facts">
         <li><span class="k">When</span><span>Every ${esc(m.day)} at ${esc(m.time)}</span></li>
@@ -470,7 +339,6 @@ ${pageHero({
 <section class="section section-white" aria-labelledby="map-title">
   <div class="wrap split split-even">
     <div>
-      <p class="eyebrow">Where to find us</p>
       <h2 id="map-title">${esc(m.venue)}, ${esc(m.city)}.</h2>
       <p>${esc(m.street)}, ${esc(m.city)}, ${esc(m.state)} ${esc(m.zip)}</p>
       <div class="actions mt-1">
@@ -489,7 +357,6 @@ ${pageHero({
 <section class="section" aria-labelledby="rotation-title">
   <div class="wrap">
     <div class="section-head">
-      <p class="eyebrow">The rotation</p>
       <h2 id="rotation-title">How a month runs.</h2>
       <p>Every member gives a 30-second commercial every week. The longer slot rotates.</p>
     </div>
@@ -501,18 +368,16 @@ ${pageHero({
 <section class="section section-white" aria-labelledby="upcoming-title">
   <div class="wrap">
     <div class="section-head">
-      <p class="eyebrow">Upcoming presenters</p>
       <h2 id="upcoming-title">Who's presenting.</h2>
       <p>Names and dates are placeholders until the club confirms the schedule.</p>
     </div>
     ${scheduleTable(rows)}
-    <p class="mt-1"><a class="link-arrow" href="${u('/presenters/')}">All presentations and recaps ${icon.arrow}</a></p>
+    <p class="mt-1"><a class="link-arrow" href="${u('/presenters/')}">All presentations and recaps</a></p>
   </div>
 </section>
 <section class="section section-sand" aria-labelledby="social-title">
   <div class="wrap">
     <div class="section-head">
-      <p class="eyebrow">Beyond breakfast</p>
       <h2 id="social-title">Socials, alerts, and the December vote.</h2>
     </div>
     <div class="grid grid-3">
@@ -554,7 +419,6 @@ export function presentersPage(ctx) {
 ${pageHero({
   u,
   crumbs: [{ label: 'Resource center', href: '/blog/' }, { label: 'Presentations' }],
-  eyebrow: 'Presentations',
   title: 'Ten minutes at breakfast. A post that keeps working.',
   lede: 'Every week except the first of the month, one member presents. On this site, each presentation becomes a resource center post linked to that member\'s page.',
 })}
@@ -570,7 +434,6 @@ ${pageHero({
 <section class="section section-white" aria-labelledby="flow-title">
   <div class="wrap">
     <div class="section-head">
-      <p class="eyebrow">From talk to post</p>
       <h2 id="flow-title">How a presentation becomes content.</h2>
     </div>
     <ol class="steps">
@@ -593,7 +456,6 @@ ${pageHero({
 <section class="section section-sand" aria-labelledby="np-title">
   <div class="wrap split">
     <div class="prose">
-      <p class="eyebrow">Nonprofit spotlights</p>
       <h2 id="np-title">The first Wednesday belongs to a local nonprofit.</h2>
       <p>The first week of each month is reserved for a local nonprofit to share its work.</p>
       <p>Next nonprofit: ${ph('Local nonprofit — TBD')}</p>
@@ -632,7 +494,6 @@ export function directory(ctx) {
   const body = `
 ${pageHero({
   u,
-  eyebrow: 'Discover our professionals',
   title: 'The Executive Network',
   lede: `${members.length} member businesses, one per profession, who meet every Wednesday and refer one another. Filter by category or search by name, business, or what you need.`,
 })}
@@ -714,7 +575,7 @@ export function memberPage(member, ctx) {
   ];
 
   const body = `
-<section class="member-hero on-dark">
+<section class="member-hero">
   <div class="wrap">
     <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="${u('/members/')}">The Executive Network</a></li><li><a href="${u(`/members/?group=${g.slug}`)}">${esc(g.name)}</a></li><li><span aria-current="page">${esc(member.name)}</span></li></ol></nav>
     <div class="member-head">
@@ -722,8 +583,8 @@ export function memberPage(member, ctx) {
       <div>
         <span class="tag">${esc(cap(member.category))}</span>
         <h1>${esc(member.name)}</h1>
-        <p class="biz">${esc(member.business)}${member.title ? ` <span class="muted" style="font-weight:400">&middot; ${esc(member.title)}</span>` : ''}</p>
-        <p class="mb-0 muted">Based in ${esc(member.town)}, FL &middot; Service area: ${ph('to be supplied')}</p>
+        <p class="biz">${esc(member.business)}${member.title ? ` <span class="muted" style="font-weight:400">, ${esc(member.title)}</span>` : ''}</p>
+        <p class="mb-0 muted">Based in ${esc(member.town)}, FL. Service area: ${ph('to be supplied')}</p>
         <p class="tagline-slot">${tagline}</p>
         <div class="actions mt-1">
           <a class="btn btn-gold" href="#inquiry">Send ${esc(who)} an inquiry</a>
@@ -806,13 +667,12 @@ export function blogIndex(ctx) {
   const spotlights = posts.filter((p) => postType(p) === 'spotlight');
   const kinds = [
     { t: 'article', text: 'Practical, local how-tos written by members, sorted by industry.', link: '' },
-    { t: 'recap', text: 'Each 10-minute member presentation, turned into a short post that links to the member\'s page.', link: `<a class="link-arrow" href="${u('/presenters/')}">Presentation schedule ${icon.arrow}</a>` },
-    { t: 'spotlight', text: 'A short feature on one member, written with that member: who they serve and what a good referral looks like.', link: '<a class="link-arrow" href="#spotlights">How spotlights work ' + icon.arrow + '</a>' },
+    { t: 'recap', text: 'Each 10-minute member presentation, turned into a short post that links to the member\'s page.', link: `<a class="link-arrow" href="${u('/presenters/')}">Presentation schedule</a>` },
+    { t: 'spotlight', text: 'A short feature on one member, written with that member: who they serve and what a good referral looks like.', link: '<a class="link-arrow" href="#spotlights">How spotlights work</a>' },
   ];
   const body = `
 ${pageHero({
   u,
-  eyebrow: 'Resource center',
   title: 'Local know-how from the breakfast table.',
   lede: 'Articles, presentation recaps, and member spotlights from the people in the room, sorted by industry. Entertaining, useful, and local. Never a sales pitch.',
 })}
@@ -830,7 +690,6 @@ ${pageHero({
 <section class="section section-white" id="spotlights" aria-labelledby="spot-title">
   <div class="wrap split">
     <div class="prose">
-      <p class="eyebrow">Member spotlights</p>
       <h2 id="spot-title">One member, in their own words.</h2>
       <p>A spotlight is a short feature written with a member: what they do, who they serve, and what a good referral looks like for them. Each one links to the member's page and inquiry form.</p>
       ${spotlights.length ? '' : `<p>${ph('First member spotlight — to be written with a member')}</p>`}
@@ -857,13 +716,12 @@ export function blogCategory(cat, ctx) {
   const groupMembers = members.filter((m) => m.group === cat.slug);
   const empty = `<div class="empty-state mt-2">
     <p><strong>No posts here yet.</strong> ${groupMembers.length ? 'When these members present, their recaps land here:' : 'Recaps land here after the next presentation.'}</p>
-    ${groupMembers.length ? `<p>${groupMembers.map((m) => memberLink(m, u)).join(' &middot; ')}</p>` : ''}
+    ${groupMembers.length ? `<p>${groupMembers.map((m) => memberLink(m, u)).join(', ')}</p>` : ''}
   </div>`;
   const body = `
 ${pageHero({
   u,
   crumbs: [{ label: 'Resource center', href: '/blog/' }, { label: cat.name }],
-  eyebrow: 'Resource center',
   title: esc(cat.name),
   lede: esc(cat.blurb),
 })}
@@ -872,7 +730,7 @@ ${pageHero({
     ${categoryChips(ctx, cat.slug)}
     <h2 class="sr-only">Posts in ${esc(cat.name)}</h2>
     ${list.length ? `<div class="grid grid-3 mt-2">${list.map((p) => postCard(p, ctx)).join('')}</div>` : empty}
-    ${cat.blogOnly ? '' : `<p class="mt-2"><a class="link-arrow" href="${u(`/members/?group=${cat.slug}`)}">Find a ${esc(cat.name.toLowerCase())} pro in the Executive Network ${icon.arrow}</a></p>`}
+    ${cat.blogOnly ? '' : `<p class="mt-2"><a class="link-arrow" href="${u(`/members/?group=${cat.slug}`)}">Find a ${esc(cat.name.toLowerCase())} pro in the Executive Network</a></p>`}
   </div>
 </section>`;
   return {
@@ -916,8 +774,8 @@ export function postPage(post, ctx) {
           ${porthole(author, groupOf(author))}
           <div>
             <p><strong>${esc(author.name)}</strong>, ${esc(author.business)}</p>
-            <p class="muted">${esc(cap(author.category))} &middot; ${esc(author.town)}</p>
-            <p class="mt-1"><a href="${u(`/members/${author.slug}/`)}">View ${esc(who)}'s page</a> &middot; <a href="${u(`/members/${author.slug}/#inquiry`)}">Send ${esc(who)} an inquiry</a></p>
+            <p class="muted">${esc(cap(author.category))}, ${esc(author.town)}</p>
+            <p class="mt-1"><a href="${u(`/members/${author.slug}/`)}">View ${esc(who)}'s page</a><br><a href="${u(`/members/${author.slug}/#inquiry`)}">Send ${esc(who)} an inquiry</a></p>
           </div>
         </aside>
       </div>
@@ -959,14 +817,12 @@ export function referrals(ctx) {
   const body = `
 ${pageHero({
   u,
-  eyebrow: 'How referrals work',
   title: 'Business finds the right seat.',
   lede: 'Members market and promote one another\'s businesses. Here\'s how referrals happen at Wednesday breakfast, and how this site keeps them coming between Wednesdays.',
 })}
 <section class="section" aria-labelledby="room-title">
   <div class="wrap">
     <div class="section-head">
-      <p class="eyebrow">At the breakfast table</p>
       <h2 id="room-title">The room does the referring.</h2>
     </div>
     <ol class="steps">${steps(room)}</ol>
@@ -975,7 +831,6 @@ ${pageHero({
 <section class="section section-white" aria-labelledby="online-title">
   <div class="wrap">
     <div class="section-head">
-      <p class="eyebrow">Between Wednesdays</p>
       <h2 id="online-title">The site keeps working.</h2>
       <p>A directory lists members. This one sends people to them.</p>
     </div>
@@ -985,7 +840,6 @@ ${pageHero({
 <section class="section section-sand" aria-labelledby="rules-title">
   <div class="wrap split">
     <div class="prose">
-      <p class="eyebrow">The ground rules</p>
       <h2 id="rules-title">Simple on purpose.</h2>
       <ul>
         <li>One member per profession.</li>
@@ -1025,7 +879,6 @@ export function contact(ctx) {
   const body = `
 ${pageHero({
   u,
-  eyebrow: 'Contact',
   title: 'Contact the club.',
   lede: 'Questions about membership, guest visits, or presenting as a nonprofit? Send the club a note.',
 })}
@@ -1036,7 +889,7 @@ ${pageHero({
       <div class="card"><h3>Email</h3><p class="mb-0">${val(club.contactEmail)}</p></div>
       <div class="card"><h3>Mailing address</h3><address style="font-style:normal">${esc(club.mailing.line1)}<br>${esc(club.mailing.line2)}<br>${esc(club.mailing.line3)}</address></div>
       <div class="card"><h3>Meet us</h3><p>Every ${esc(m.day)}, ${esc(m.time)}<br>${esc(m.venue)}, ${esc(m.street)}, ${esc(m.city)}</p><a class="link-arrow" href="${esc(m.mapsUrl)}" rel="noopener">${icon.pin} Get directions</a></div>
-      <div class="card"><h3>Follow the club</h3><p class="mb-0">${club.social.map((s) => `<a href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a>`).join(' &middot; ')}</p></div>
+      <div class="card"><h3>Follow the club</h3><p class="mb-0">${club.social.map((s) => `<a href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a>`).join(', ')}</p></div>
       <div class="callout"><h3>Looking for a specific pro?</h3><p>Every member has a page with their own inquiry form.</p><a class="btn btn-primary" href="${u('/members/')}">Explore our network</a></div>
     </div>
   </div>
@@ -1067,7 +920,6 @@ export function whatsNew(ctx) {
   const body = `
 ${pageHero({
   u,
-  eyebrow: 'For club leadership',
   title: "Today's site vs. this preview.",
   lede: 'Same club, same members. A site that keeps working for them between Wednesdays.',
 })}
@@ -1106,7 +958,6 @@ export function notFound(ctx) {
   const body = `
 ${pageHero({
   u,
-  eyebrow: 'Page not found',
   title: 'This one swam off.',
   lede: 'The page you were looking for isn\'t here. Try the Executive Network or head back to the home page.',
   extra: `<div class="actions mt-1"><a class="btn btn-gold" href="${u('/members/')}">Explore our network</a><a class="btn btn-ghost-light" href="${u('/')}">Home</a></div>`,
