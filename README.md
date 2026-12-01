@@ -77,3 +77,5 @@ src/static/          favicon.svg, _headers, _redirects
 | 1.0 | 2026-11-30 | Major | Created with the claude build. |
 | 2.0 | 2026-12-01 | Major | Friday polish: Sergio's seven sections and naming, navy and gold, local logo. Editing instructions moved to AGENTS.md and the site-maintenance skill (one source); added ONBOARDING.md and the Git deploy path. |
 | 2.1 | 2026-12-01 | Minor | Made it fit a public repository: removed internal file and approval references (they live in BUILD-LOG.md, which stays out of the repository). |
+
+<!-- Preview pipeline test. This pull request is closed without merging. -->
