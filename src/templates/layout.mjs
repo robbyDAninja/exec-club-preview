@@ -3,8 +3,9 @@
 import { esc } from '../lib/html.mjs';
 import { icon } from './icons.mjs';
 
+// Two families: Newsreader (headlines, with its optical sizes and italics) and Atkinson Hyperlegible Next (everything else).
 const FONTS =
-  'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Kalam&family=Newsreader:opsz,wght@6..72,500..700&family=Sofia+Sans+Condensed:wght@600;700&display=swap';
+  'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap';
 
 // Main navigation: the seven public sections (home is the logo link).
 // "Visit a meeting" is the last item and is styled as the header's call to action.

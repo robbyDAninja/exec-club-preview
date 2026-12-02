@@ -1,4 +1,4 @@
-**Version:** 2.1
+**Version:** 2.2
 **Last updated:** 2026-12-01
 
 # Executive Club of Martin County: website preview
@@ -46,12 +46,22 @@ Publishing is an admin decision. Nothing in this repository publishes on its own
 
 - **Data in plain files.** Club facts, members, open professions, presenters and categories are JSON. Posts and member page copy are markdown. An AI or a careful person can edit them without touching the design.
 - **No dependencies on purpose.** No `node_modules`, no framework upgrades to own, and nothing to patch. If the site ever outgrows this, the templates port to a site generator such as Eleventy almost line for line, and the data files stay as they are.
-- **Fast and accessible.** One stylesheet and one small script, which handles the menu, directory filter, spotlight, seat checker, guest-date list, map-on-request and mocked forms. Every page reads fine without JavaScript.
-- **External requests:** Google Fonts (Newsreader, Atkinson Hyperlegible, Sofia Sans Condensed, Kalam), loaded without blocking the page. Google Maps loads only when a visitor taps "Show the map." The club logo is stored locally in `src/assets/img/`.
+- **Fast and accessible.** One stylesheet and one small script, which handles the menu, directory filter, spotlight, seat checker, guest-date list, map-on-request, mocked forms and the pen stroke on the home page menu. Every page reads fine without JavaScript.
+- **External requests:** Google Fonts (Newsreader for headlines, Atkinson Hyperlegible Next for everything else), loaded without blocking the page. Google Maps loads only when a visitor taps "Show the map." The club logo is stored locally in `src/assets/img/`.
 
 ## Look
 
 Deep navy and champagne gold on warm ivory, with serif headlines. The club's marlin logo is unchanged; only the empty margin around it was trimmed.
+
+The look is called "first light", because the club meets at 7:45 AM:
+
+- **Home page hero:** a sunrise over the water, drawn in CSS with no photos. The marlin in front of the sun is cut from the club's own logo file. The sun rises once when the page loads, and stays still for visitors who ask for reduced motion.
+- **Seating chart:** one ruled cell per profession, with open seats in gold.
+- **Breakfast menu:** how a Wednesday works, set as a printed menu card. One pen stroke crosses out "fines and penalties".
+- **Inner pages:** each page header is a navy sky with the sun just showing at the edge.
+- **Closing band:** the home page ends on a solid gold band.
+
+Small capitals are used only for real labels: the logo lockup, table headers, footer columns and the two hero credits.
 
 ## Files
 
@@ -77,3 +87,4 @@ src/static/          favicon.svg, _headers, _redirects
 | 1.0 | 2026-11-30 | Major | Created with the claude build. |
 | 2.0 | 2026-12-01 | Major | Friday polish: Sergio's seven sections and naming, navy and gold, local logo. Editing instructions moved to AGENTS.md and the site-maintenance skill (one source); added ONBOARDING.md and the Git deploy path. |
 | 2.1 | 2026-12-01 | Minor | Made it fit a public repository: removed internal file and approval references (they live in BUILD-LOG.md, which stays out of the repository). |
+| 2.2 | 2026-12-01 | Minor | "First light" design pass: sunrise hero with the club's marlin, ruled seating chart, printed breakfast menu, navy member banner, gold closing band. Two typefaces instead of four. Same pages, facts and checks. |

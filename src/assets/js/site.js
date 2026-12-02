@@ -65,6 +65,18 @@
     });
   });
 
+  /* 2d. Home: draw the pen stroke through "fines and penalties" when the menu scrolls into view. */
+  qsa('[data-inview]').forEach(function (el) {
+    if (!('IntersectionObserver' in window)) return;
+    el.classList.add('js-strike');
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) { el.classList.add('is-inview'); io.disconnect(); }
+      });
+    }, { threshold: 0.6 });
+    io.observe(el);
+  });
+
   /* 3. Mocked forms: nothing is sent anywhere. */
   qsa('form[data-preview-form]').forEach(function (form) {
     form.addEventListener('submit', function (e) {
