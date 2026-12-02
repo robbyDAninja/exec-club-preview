@@ -1,7 +1,7 @@
 // One function per page type. Each returns { path, nav, title, description, body }.
 // `ctx` carries the data (club, members, posts, ...) and `ctx.u`, the URL helper for that page.
 import { esc, val, ph, callName } from '../lib/html.mjs';
-import { icon, penArrow, sunrise } from './icons.mjs';
+import { icon } from './icons.mjs';
 import { logoImg } from './layout.mjs';
 import {
   porthole, pageHero, memberCard, availableCard, postCard, postType, POST_TYPES,
@@ -11,57 +11,44 @@ import {
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const memberLink = (m, u) => `<a href="${u(`/members/${m.slug}/`)}">${esc(m.name)}</a>`;
 
-function ticket(club, u) {
-  const m = club.meeting;
-  return `<section class="ticket" aria-labelledby="next-title">
-  <div class="ticket-stub" aria-hidden="true"><span class="day">Wed</span><span class="time">7:45</span><span class="ampm">AM</span></div>
-  <div class="ticket-body">
-    <h2 id="next-title">Next breakfast</h2>
-    <p class="ticket-when">This ${esc(m.day)}, ${esc(m.time)}</p>
-    <p class="ticket-where"><strong>${esc(m.venue)}</strong>${esc(m.street)}, ${esc(m.city)}, ${esc(m.state)} ${esc(m.zip)}</p>
-    <div class="actions">
-      <a class="btn btn-primary btn-small" href="${esc(m.mapsUrl)}" rel="noopener">${icon.pin}Get directions</a>
-      <a class="btn btn-secondary btn-small" href="${u('/events/#guest')}">Request a guest visit</a>
-    </div>
-    <p class="ticket-fine">Guests can attend up to three breakfasts before committing.</p>
-  </div>
-</section>`;
-}
-
 /* ---------------- Home ---------------- */
 export function home(ctx) {
   const { club, u, members, posts, open, categories, groupOf } = ctx;
+  const m = club.meeting;
   const groups = categories.filter((c) => !c.blogOnly);
-  const teaserOpen = ['Architect', 'Dentist', 'Florist', 'Photographer', 'Handyman', 'Physical therapy'];
-  // On phones the chart shows the first PHONE_SEATS members plus two summary seats (CSS hides .seat-extra).
-  const PHONE_SEATS = 6;
+  const openNames = open.professions.map((p) => p.name);
+  // Four open seats close the chart; the last cell counts the rest.
+  const teaserOpen = ['Architect', 'Dentist', 'Florist', 'Photographer'].filter((n) => openNames.includes(n));
+  // On phones the chart shows the first PHONE_SEATS members, a "see every member" cell and two open seats.
+  const PHONE_SEATS = 8;
+  const PHONE_OPEN = 2;
   const seats = [
     ...members.map(
-      (m, i) => `<li${i >= PHONE_SEATS ? ' class="seat-extra"' : ''}><a class="seat" href="${u(`/members/${m.slug}/`)}"><span class="seat-what">${esc(cap(m.category))}</span><span class="seat-who">${esc(m.name)}</span></a></li>`
+      (mm, i) => `<li${i >= PHONE_SEATS ? ' class="seat-extra"' : ''}><a class="seat" href="${u(`/members/${mm.slug}/`)}"><span class="seat-what">${esc(cap(mm.category))}</span><span class="seat-who">${esc(mm.name)}</span></a></li>`
     ),
-    `<li class="seat-phone-only"><a class="seat" href="${u('/members/')}"><span class="seat-what">And ${members.length - PHONE_SEATS} more</span><span class="seat-who">See every member</span></a></li>`,
+    `<li class="seat-phone-only"><a class="seat" href="${u('/members/')}"><span class="seat-what">And ${members.length - PHONE_SEATS} more members</span><span class="seat-who">See every member</span></a></li>`,
     ...teaserOpen.map(
-      (p) => `<li class="seat-extra"><a class="seat seat-open" href="${u('/membership/#open-professions')}"><span class="seat-what">Open seat</span><span class="seat-who">${esc(p)}</span></a></li>`
+      (p, i) => `<li class="is-open${i >= PHONE_OPEN ? ' seat-extra' : ''}"><a class="seat" href="${u('/membership/#open-professions')}"><span class="seat-what">Open seat</span><span class="seat-who">${esc(p)}</span></a></li>`
     ),
-    `<li><a class="seat seat-open" href="${u('/membership/#open-professions')}"><span class="seat-what">And more</span><span class="seat-who"><span class="seat-extra-inline">+${open.professions.length - teaserOpen.length}</span><span class="seat-phone-inline">${open.professions.length}</span> open professions</span></a></li>`,
+    `<li class="is-open"><a class="seat" href="${u('/membership/#open-professions')}"><span class="seat-what">Open seats</span><span class="seat-who"><span class="seat-extra-inline">${open.professions.length - teaserOpen.length}</span><span class="seat-phone-inline">${open.professions.length - PHONE_OPEN}</span> more professions</span></a></li>`,
   ].join('');
 
   const slides = members
-    .map((m, i) => {
-      const g = groupOf(m);
-      return `<div class="spot-slide spot-card${i === 0 ? ' is-active' : ''}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${members.length}: ${esc(m.name)}">
-  <div>${porthole(m, g, 'porthole-lg')}</div>
+    .map((mm, i) => {
+      const g = groupOf(mm);
+      return `<div class="spot-slide spot-card on-dark${i === 0 ? ' is-active' : ''}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${members.length}: ${esc(mm.name)}">
+  <div>${porthole(mm, g, 'porthole-lg')}</div>
   <div>
-    <span class="tag">${esc(cap(m.category))}</span>
-    <h3>${esc(m.name)}</h3>
-    <p class="spot-meta">${esc(m.business)} &middot; ${esc(m.town)}</p>
+    <span class="tag">${esc(cap(mm.category))}</span>
+    <h3>${esc(mm.name)}</h3>
+    <p class="spot-meta">${esc(mm.business)}, ${esc(mm.town)}</p>
     <div class="spot-slots">
       <p class="slot mb-0"><span class="slot-label">Tagline</span>${ph('Member tagline — to be supplied')}</p>
       <p class="slot mb-0"><span class="slot-label">Current promotion</span>${ph('Current promotion — to be supplied')}</p>
     </div>
     <div class="actions">
-      <a class="btn btn-primary btn-small" href="${u(`/members/${m.slug}/`)}">View page<span class="sr-only"> for ${esc(m.name)}</span></a>
-      <a class="btn btn-secondary btn-small" href="${u(`/members/${m.slug}/#inquiry`)}">Send ${esc(callName(m.name))} an inquiry</a>
+      <a class="btn btn-gold btn-small" href="${u(`/members/${mm.slug}/`)}">View page<span class="sr-only"> for ${esc(mm.name)}</span></a>
+      <a class="btn btn-ghost-light btn-small" href="${u(`/members/${mm.slug}/#inquiry`)}">Send ${esc(callName(mm.name))} an inquiry</a>
     </div>
   </div>
 </div>`;
@@ -69,63 +56,76 @@ export function home(ctx) {
     .join('');
 
   const latest = [...posts].sort((a, b) => a.order - b.order).slice(0, 3);
+  const OPEN_LINE = 10;
+  const OPEN_LINE_PHONE = 5;
+  const openLine = open.professions
+    .slice(0, OPEN_LINE)
+    .map((p, i) => (i >= OPEN_LINE_PHONE ? `<span class="open-extra">${esc(p.name)}, </span>` : `${esc(p.name)}, `))
+    .join('');
 
   const body = `
-<section class="hero on-dark">
-  <div class="wrap hero-grid">
-    <div>
-      <p class="eyebrow">Business referrals &middot; Stuart, Florida</p>
-      <h1>Stuart's Wednesday <span class="pen-underline">breakfast</span> for business referrals.</h1>
+<section class="hero on-dark" aria-labelledby="hero-title">
+  <div class="hero-sky">
+    <div class="hero-sun" aria-hidden="true"><span class="hero-marlin"></span></div>
+    <div class="wrap hero-copy">
+      <h1 id="hero-title">Stuart's Wednesday breakfast for business referrals.</h1>
       <p class="lede">The Executive Club of Martin County is a group of local owners and pros who market and promote one another's businesses. One member per profession, every Wednesday morning.</p>
       <div class="actions">
-        <a class="btn btn-gold" href="${u('/members/')}">Explore our network ${icon.arrow}</a>
+        <a class="btn btn-gold" href="${u('/members/')}">Explore our network</a>
         <a class="btn btn-ghost-light" href="${u('/events/')}">Visit a meeting</a>
       </div>
-      <ul class="hero-proof" aria-label="At a glance">
-        <li>One member per profession</li>
-        <li>Wednesdays at 7:45 AM</li>
-        <li>No fines or penalties</li>
-      </ul>
     </div>
-    <div class="hero-art">
-      ${sunrise}
-      <p class="hero-note hand" aria-hidden="true">good for your wealth!${penArrow}</p>
-      ${ticket(club, u)}
+  </div>
+  <div class="hero-water">
+    <div class="glitter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="wrap hero-credits">
+      <p class="credit"><span class="credit-label">Next breakfast</span><span class="credit-main">This ${esc(m.day)}, ${esc(m.time)}</span>Guests are welcome. <a href="${u('/events/#guest')}">Request a guest visit</a></p>
+      <p class="credit"><span class="credit-label">Where</span><span class="credit-main">${esc(m.venue)}</span>${esc(m.street)}, ${esc(m.city)}. <a href="${esc(m.mapsUrl)}" rel="noopener">Get directions</a></p>
     </div>
   </div>
 </section>
 
-<section class="section section-white find-band" aria-labelledby="find-title">
+<section class="section" aria-labelledby="table-title">
   <div class="wrap">
-    <p class="eyebrow">The Executive Network</p>
-    <h2 id="find-title">Discover our professionals.</h2>
-    <div class="chips">
+    <div class="section-top">
+      <h2 id="table-title">One seat per profession.</h2>
+      <p>We admit only one member per industry or profession. When you're at the table, your profession is yours, and the whole room knows who to send that business to.</p>
+    </div>
+    <ul class="chart" aria-label="Seats at the table">${seats}</ul>
+    <div class="chart-foot">
+      <p>${members.length} seats are taken. Open seats are as listed on today's site (to be confirmed).</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="${u('/members/')}">Explore our network</a>
+        <a class="btn btn-secondary" href="${u('/membership/#check')}">Is my seat open?</a>
+      </div>
+    </div>
+    <p class="browse"><strong>Discover our professionals</strong>
       ${groups
         .map((g) => {
-          const n = members.filter((m) => m.group === g.slug).length;
-          return `<a class="chip-link" href="${u(`/members/?group=${g.slug}`)}">${esc(g.name)} <span class="n">(${n})</span></a>`;
+          const n = members.filter((mm) => mm.group === g.slug).length;
+          return `<a href="${u(`/members/?group=${g.slug}`)}">${esc(g.name)} <span class="n">(${n})</span></a>`;
         })
-        .join('')}
-      <a class="chip-link" href="${u('/members/')}">All members <span class="n">(${members.length})</span></a>
-    </div>
+        .join('\n      ')}
+    </p>
   </div>
 </section>
 
 <section class="section section-navy on-dark" aria-labelledby="menu-title">
   <div class="wrap menu-grid">
     <div class="section-head">
-      <p class="eyebrow">How a Wednesday works</p>
       <h2 id="menu-title">On the menu every Wednesday.</h2>
-      <p>Breakfast at ${esc(club.meeting.venue)}, a room full of people who want to send you business, and a format that keeps things moving. We focus on promoting one another's businesses, not on a rulebook.</p>
-      <a class="link-arrow" href="${u('/how-referrals-work/')}">How referrals work ${icon.arrow}</a>
+      <p>Breakfast at ${esc(m.venue)}, a room full of people who want to send you business, and a format that keeps things moving. We focus on promoting one another's businesses, not on a rulebook.</p>
+      <a class="link-strong" href="${u('/how-referrals-work/')}">How referrals work</a>
     </div>
-    <div class="menu-board">
-      <p class="menu-title" aria-hidden="true">The Wednesday menu</p>
+    <div class="menu-card" data-inview>
+      <p class="menu-club" aria-hidden="true">${esc(club.name)}</p>
+      <p class="menu-title" aria-hidden="true">${esc(m.day)} breakfast</p>
+      <p class="menu-served" aria-hidden="true">Served weekly at ${esc(m.time)}</p>
       <ul class="menu-list" aria-label="What happens at a meeting">
         ${club.menu
           .map(
             (row, i) =>
-              `<li${i === club.menu.length - 1 ? ' class="is-strike"' : ''}><span class="menu-item">${esc(row.item)}</span><span class="menu-leader" aria-hidden="true"></span><span class="menu-detail">${esc(row.detail)}</span></li>`
+              `<li${i === club.menu.length - 1 ? ' class="is-strike"' : ''}><span class="menu-item">${esc(row.item)}</span><span class="menu-detail">${esc(row.detail)}</span></li>`
           )
           .join('')}
       </ul>
@@ -133,30 +133,9 @@ export function home(ctx) {
   </div>
 </section>
 
-<section class="section section-sand" aria-labelledby="table-title">
-  <div class="wrap table-grid">
-    <div class="section-head">
-      <p class="eyebrow">Who's at the table</p>
-      <h2 id="table-title">One seat per profession.</h2>
-      <p>We admit <span class="pen-circle">only one member</span> per industry or profession. When you're at the table, your profession is yours, and the whole room knows who to send that business to.</p>
-      <div class="actions">
-        <a class="btn btn-primary" href="${u('/members/')}">Explore our network</a>
-        <a class="btn btn-secondary" href="${u('/membership/#check')}">Is my seat open?</a>
-      </div>
-    </div>
-    <div>
-      <div class="tabletop">
-        <ul class="seats" aria-label="Seats at the table">${seats}</ul>
-        <p class="table-legend"><span><i class="swatch" aria-hidden="true"></i> Taken</span><span><i class="swatch swatch-open" aria-hidden="true"></i> Open, as listed on today's site (to be confirmed)</span></p>
-      </div>
-    </div>
-  </div>
-</section>
-
 <section class="section section-white" aria-labelledby="spot-title">
   <div class="wrap">
-    <div class="section-head">
-      <p class="eyebrow">Member spotlight</p>
+    <div class="section-top">
       <h2 id="spot-title">Every member gets a banner.</h2>
       <p>A tagline and a current promotion for each member, rotating here on the home page. Members supply their own; until then you'll see the slots.</p>
     </div>
@@ -174,35 +153,24 @@ export function home(ctx) {
 
 <section class="section" aria-labelledby="blog-title">
   <div class="wrap">
-    <div class="section-head">
-      <p class="eyebrow">From the resource center</p>
+    <div class="section-top">
       <h2 id="blog-title">Presentations, turned into posts.</h2>
       <p>Most Wednesdays a member spends ten minutes on their business. Those talks become short posts, sorted by industry. Entertaining, useful, and local; never a sales pitch.</p>
     </div>
     <div class="grid grid-3 home-posts">${latest.map((p) => postCard(p, ctx)).join('')}</div>
-    <p class="mt-2"><a class="link-arrow" href="${u('/blog/')}">Visit the resource center ${icon.arrow}</a></p>
+    <p class="mt-2"><a class="link-strong" href="${u('/blog/')}">Visit the resource center</a></p>
   </div>
 </section>
 
-<section class="section section-sand" aria-labelledby="chair-title">
+<section class="closing" aria-labelledby="chair-title">
   <div class="wrap">
-    <div class="cta-band on-dark">
-      <div>
-        <h2 id="chair-title">Pull up a chair.</h2>
-        <p>Visit as a guest for up to three breakfasts before you decide. If your profession is open, the seat could be yours.</p>
-        <div class="actions">
-          <a class="btn btn-gold" href="${u('/events/#guest')}">Request a guest visit</a>
-          <a class="btn btn-ghost-light" href="${u('/membership/#open-professions')}">See open professions</a>
-        </div>
-      </div>
-      <div>
-        <h3 class="open-title">Open professions <span>(sample, to be confirmed)</span></h3>
-        <ul class="open-chips">
-          ${open.professions.slice(0, 12).map((p, i) => `<li${i >= 6 ? ' class="chip-extra"' : ''}>${esc(p.name)}</li>`).join('')}
-          <li class="more"><span class="seat-extra-inline">+${open.professions.length - 12}</span><span class="seat-phone-inline">+${open.professions.length - 6}</span> more</li>
-        </ul>
-      </div>
+    <h2 id="chair-title">Pull up a chair.</h2>
+    <p>Visit as a guest for up to three breakfasts before you decide. If your profession is open, the seat could be yours.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="${u('/events/#guest')}">Request a guest visit</a>
+      <a class="btn btn-secondary" href="${u('/membership/#open-professions')}">See open professions</a>
     </div>
+    <p class="open-line"><em>Open professions</em> (sample, to be confirmed): ${openLine}and <span class="open-extra">${open.professions.length - OPEN_LINE}</span><span class="open-phone">${open.professions.length - OPEN_LINE_PHONE}</span> more.</p>
   </div>
 </section>`;
 
@@ -722,8 +690,8 @@ export function memberPage(member, ctx) {
       <div>
         <span class="tag">${esc(cap(member.category))}</span>
         <h1>${esc(member.name)}</h1>
-        <p class="biz">${esc(member.business)}${member.title ? ` <span class="muted" style="font-weight:400">&middot; ${esc(member.title)}</span>` : ''}</p>
-        <p class="mb-0 muted">Based in ${esc(member.town)}, FL &middot; Service area: ${ph('to be supplied')}</p>
+        <p class="biz">${esc(member.business)}${member.title ? `<span class="muted" style="font-weight:400">, ${esc(member.title)}</span>` : ''}</p>
+        <p class="mb-0 muted">Based in ${esc(member.town)}, FL. Service area: ${ph('to be supplied')}</p>
         <p class="tagline-slot">${tagline}</p>
         <div class="actions mt-1">
           <a class="btn btn-gold" href="#inquiry">Send ${esc(who)} an inquiry</a>
@@ -857,7 +825,7 @@ export function blogCategory(cat, ctx) {
   const groupMembers = members.filter((m) => m.group === cat.slug);
   const empty = `<div class="empty-state mt-2">
     <p><strong>No posts here yet.</strong> ${groupMembers.length ? 'When these members present, their recaps land here:' : 'Recaps land here after the next presentation.'}</p>
-    ${groupMembers.length ? `<p>${groupMembers.map((m) => memberLink(m, u)).join(' &middot; ')}</p>` : ''}
+    ${groupMembers.length ? `<p>${groupMembers.map((m) => memberLink(m, u)).join(', ')}</p>` : ''}
   </div>`;
   const body = `
 ${pageHero({
@@ -916,8 +884,8 @@ export function postPage(post, ctx) {
           ${porthole(author, groupOf(author))}
           <div>
             <p><strong>${esc(author.name)}</strong>, ${esc(author.business)}</p>
-            <p class="muted">${esc(cap(author.category))} &middot; ${esc(author.town)}</p>
-            <p class="mt-1"><a href="${u(`/members/${author.slug}/`)}">View ${esc(who)}'s page</a> &middot; <a href="${u(`/members/${author.slug}/#inquiry`)}">Send ${esc(who)} an inquiry</a></p>
+            <p class="muted">${esc(cap(author.category))}, ${esc(author.town)}</p>
+            <p class="mt-1"><a href="${u(`/members/${author.slug}/`)}">View ${esc(who)}'s page</a> <span aria-hidden="true">/</span> <a href="${u(`/members/${author.slug}/#inquiry`)}">Send ${esc(who)} an inquiry</a></p>
           </div>
         </aside>
       </div>
@@ -1036,7 +1004,7 @@ ${pageHero({
       <div class="card"><h3>Email</h3><p class="mb-0">${val(club.contactEmail)}</p></div>
       <div class="card"><h3>Mailing address</h3><address style="font-style:normal">${esc(club.mailing.line1)}<br>${esc(club.mailing.line2)}<br>${esc(club.mailing.line3)}</address></div>
       <div class="card"><h3>Meet us</h3><p>Every ${esc(m.day)}, ${esc(m.time)}<br>${esc(m.venue)}, ${esc(m.street)}, ${esc(m.city)}</p><a class="link-arrow" href="${esc(m.mapsUrl)}" rel="noopener">${icon.pin} Get directions</a></div>
-      <div class="card"><h3>Follow the club</h3><p class="mb-0">${club.social.map((s) => `<a href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a>`).join(' &middot; ')}</p></div>
+      <div class="card"><h3>Follow the club</h3><p class="mb-0">${club.social.map((s) => `<a href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a>`).join(', ')}</p></div>
       <div class="callout"><h3>Looking for a specific pro?</h3><p>Every member has a page with their own inquiry form.</p><a class="btn btn-primary" href="${u('/members/')}">Explore our network</a></div>
     </div>
   </div>
