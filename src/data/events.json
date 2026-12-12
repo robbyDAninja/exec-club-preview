@@ -1,0 +1,16 @@
+{
+  "_how_to_edit": "This list is the Events page (/calendar/), top to bottom. Copy an object to add a gathering. A weekly event sets \"weekly\" to a day name, such as \"Wednesday\". A one-day event sets \"date\" to YYYY-MM-DD. Use one or the other, plus \"title\" and \"time\". \"place\" is optional and is a place name only: do not add a street address, a price, a speaker, or any other detail the club did not supply. One gathering is one object, even when it goes by two names. Do not guess a date.",
+  "events": [
+    {
+      "title": "Weekly breakfast",
+      "weekly": "Wednesday",
+      "time": "7:45 to 8:45 AM"
+    },
+    {
+      "title": "Executive Club of Martin County Christmas Party / Tuesday Social",
+      "date": "2026-12-15",
+      "time": "5:30 to 7:30 PM",
+      "place": "Culture Shift"
+    }
+  ]
+}

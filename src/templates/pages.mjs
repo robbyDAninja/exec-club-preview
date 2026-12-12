@@ -1,5 +1,6 @@
 // One function per page type. Each returns { path, nav, title, description, body }.
 // `ctx` carries the data (club, members, posts, ...) and `ctx.u`, the URL helper for that page.
+import { describeEvent } from '../lib/events.mjs';
 import { esc, val, ph, callName } from '../lib/html.mjs';
 import { icon } from './icons.mjs';
 import { logoImg } from './layout.mjs';
@@ -394,7 +395,13 @@ ${pageHero({
 
 /* ---------------- Events ---------------- */
 export function events(ctx) {
-  const { club, u, presenters, membersBySlug } = ctx;
+  const { club, u, presenters } = ctx;
+  const gatherings = (ctx.events || []).map(describeEvent).filter(Boolean).filter((event) => !event.weekly);
+  const socialLine = gatherings.length
+    ? gatherings
+        .map((event) => `<p class="mb-0"><a href="${u('/calendar/')}">${esc(event.title)}</a>, ${esc(event.when)}, ${esc(event.time)}${event.place ? ` at ${esc(event.place)}` : ''}.</p>`)
+        .join('')
+    : `<p class="mb-0"><a href="${u('/calendar/')}">See club events</a></p>`;
   const m = club.meeting;
   const weeks = [
     ['1st Wednesday', 'Nonprofit spotlight', 'A local nonprofit shares its work.'],
@@ -484,7 +491,7 @@ ${pageHero({
       <h2 id="social-title">Socials, alerts, and the December vote.</h2>
     </div>
     <div class="grid grid-3">
-      <div class="card"><h3>Social events</h3><p>Mixers, holiday gatherings, and other organizations' mixers and fundraisers.</p><p class="mb-0">Next social: ${ph('Date TBD')}</p></div>
+      <div class="card"><h3>Social events</h3><p>Mixers, holiday gatherings, and other organizations' mixers and fundraisers.</p>${socialLine}</div>
       <div class="card"><h3>Member alerts</h3><p class="mb-0">Members hear about Chamber, Downtown Business Association, and other local events.</p></div>
       <div class="card"><h3>Officer elections</h3><p class="mb-0">Nominations happen at the first December meeting and elections at the second. Officers serve January through December.</p></div>
     </div>
@@ -495,6 +502,61 @@ ${pageHero({
     nav: 'events',
     title: 'Visit a meeting',
     description: 'Visit the Executive Club of Martin County as a guest: every Wednesday at 7:45 AM at Berry Fresh Café, 1429 SE Federal Hwy, Stuart. Request a guest visit, see the rotation and upcoming presenters.',
+    body,
+  };
+}
+
+/* ---------------- Calendar ---------------- */
+export function calendarPage(ctx) {
+  const { u, events = [] } = ctx;
+  const listed = events.map(describeEvent).filter(Boolean);
+  const weekly = listed.find((event) => event.weekly);
+  const lede = weekly
+    ? `Standing weekly event: ${esc(weekly.when)}, ${esc(weekly.time)}.`
+    : 'Gatherings the club has scheduled.';
+  const cards = listed
+    .map((event) => `<article class="event">
+  <div class="event-when">
+    <p class="eyebrow">${esc(event.kicker)}</p>
+    <p class="event-when-line">${esc(event.headline)}</p>
+    <p class="event-time">${esc(event.time)}</p>
+  </div>
+  <div class="event-main">
+    <h2>${esc(event.title)}</h2>
+    ${event.place ? `<p class="event-place">At ${esc(event.place)}</p>` : ''}
+  </div>
+</article>`)
+    .join('');
+  const list = listed.length
+    ? `<div class="event-list">${cards}</div>`
+    : `<p class="empty-state">No gatherings are listed right now.</p>`;
+  const foot = weekly
+    ? `<p class="event-foot">The weekly breakfast is the club's regular meeting. <a class="link-strong" href="${u('/events/')}">Visit a meeting</a> for the place and how to come as a guest.</p>`
+    : '';
+  const description = listed
+    .map((event) => `${event.title}: ${event.when}, ${event.time}${event.place ? ` at ${event.place}` : ''}`)
+    .join('. ');
+
+  const body = `
+${pageHero({
+  u,
+  eyebrow: 'Events',
+  title: 'Club events.',
+  lede,
+})}
+<section class="section" aria-labelledby="calendar-title">
+  <div class="wrap">
+    <h2 id="calendar-title" class="sr-only">Scheduled events</h2>
+    ${list}
+    ${foot}
+  </div>
+</section>`;
+
+  return {
+    path: 'calendar/index.html',
+    nav: 'calendar',
+    title: 'Events',
+    description: description || 'Events for the Executive Club of Martin County.',
     body,
   };
 }

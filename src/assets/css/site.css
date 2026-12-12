@@ -205,7 +205,7 @@ hr { border: 0; border-top: 1px solid var(--sand-300); margin: 2rem 0; }
 .site-nav .nav-cta { margin-top: 1rem; border: 0; }
 .site-nav .nav-cta a { display: flex; justify-content: center; padding: 0.75rem 1.25rem; border: 0; }
 
-@media (min-width: 1000px) {
+@media (min-width: 1200px) {
   .nav-toggle { display: none; }
   .site-nav, .site-nav.is-open { display: block; position: static; box-shadow: none; padding: 0; background: none; border: 0; }
   .site-nav ul { display: flex; align-items: center; gap: 0.35rem; }
@@ -749,6 +749,38 @@ a.chip-link[aria-current="page"] .n { color: #d7e2ef; }
 .social a:hover { background: #fff; color: var(--navy-950); }
 .social svg { width: 1.15rem; height: 1.15rem; fill: currentColor; }
 .footer-bottom { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid rgba(255, 255, 255, 0.14); display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; align-items: center; justify-content: space-between; font-size: 0.9rem; }
+
+/* ---------- Events ----------
+   A short program: the day and time in one column, the gathering in the other.
+   On a phone the day stacks above the name so a QR visitor can read it without pinching. */
+.event-list { display: grid; gap: 1.25rem; }
+.event {
+  display: grid;
+  gap: 0.85rem 2.25rem;
+  background: var(--paper);
+  border: 1px solid var(--sand-300);
+  border-top: 2px solid var(--gold);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.2rem 1.35rem;
+}
+@media (min-width: 720px) {
+  .event { grid-template-columns: minmax(16.5rem, 19rem) 1fr; align-items: center; padding: 1.65rem 1.75rem; }
+  .event-when-line { white-space: nowrap; }
+}
+.event-when-line {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.65rem, 1.4vw + 0.95rem, 2.05rem);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: var(--navy-900);
+  margin: 0;
+}
+.event .eyebrow { margin-bottom: 0.25rem; }
+.event-time { margin: 0.4rem 0 0; font-weight: 700; font-size: 1.25rem; line-height: 1.3; color: var(--ink); }
+.event h2 { font-size: clamp(1.65rem, 1.2vw + 1.2rem, 2.15rem); font-weight: 400; margin: 0 0 0.45rem; }
+.event-place { margin: 0; font-weight: 700; color: #2c3d52; }
+.event-foot { max-width: 62ch; margin: 1.75rem 0 0; color: #34465b; }
 
 /* ---------- Utilities ---------- */
 .mt-0 { margin-top: 0; }

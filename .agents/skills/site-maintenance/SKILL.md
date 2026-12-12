@@ -1,10 +1,10 @@
 ---
 name: site-maintenance
-description: Make routine edits to the Executive Club of Martin County website (add or update a member, a member page, a resource center post, the presenter schedule, meeting facts or open professions), check the build, and open a pull request for an admin to approve. Use for any change a club volunteer asks for.
+description: Make routine edits to the Executive Club of Martin County website (add or update a member, a member page, a resource center post, the presenter schedule, meeting facts, open professions, or events), check the build, and open a pull request for an admin to approve. Use for any change a club volunteer asks for.
 ---
 
-**Version:** 1.0
-**Last updated:** 2026-12-01
+**Version:** 1.1
+**Last updated:** 2026-12-12
 
 # Site maintenance
 
@@ -89,9 +89,23 @@ Edit `src/data/presenters.json`. Each row has `when`, `type` (`member` or `nonpr
 - Meeting day, time, venue, mailing address, mission, leadership names and the code of conduct are in `src/data/club.json`.
 - Open professions are in `src/data/open-professions.json`.
 
+### Events
+
+Edit `src/data/events.json`. The Events page (`/calendar/`) lists the objects in `events`, top to bottom. Copy an object to add a gathering.
+
+| Field | What it is |
+|---|---|
+| `title` | The event name, as the club gives it. Two names for one gathering go in this one field. |
+| `time` | The time range, as the club gives it, such as `7:45 to 8:45 AM`. |
+| `weekly` | A day name, such as `Wednesday`, for a standing weekly event. The page shows "Every Wednesday" and an "Every week" label. |
+| `date` | `YYYY-MM-DD` for a one-day event. The page writes the weekday and the full date. Use this or `weekly`, not both. |
+| `place` | Optional place name, such as `Culture Shift`. Leave it out if you don't have it. |
+
+Do not guess a date, and do not add a price, a speaker, a street address, or any other detail the club has not supplied. Leave an event out until you have its day. The page does not have a form.
+
 ## 3. Check
 
-Run `node src/build.mjs`. It stops with a clear message if a page loses `noindex` or the Preview marker, a link or `#anchor` breaks, an image is loaded from another site, or a dollar amount, email address or phone number appears in page text. It also catches a post or schedule row that points to a member or post that doesn't exist.
+Run `node src/build.mjs`. It stops with a clear message if a page loses `noindex` or the Preview marker, a link or `#anchor` breaks, an image is loaded from another site, or a dollar amount, email address or phone number appears in page text. It also catches a post or schedule row that points to a member or post that doesn't exist, and an event that is missing its day or time.
 
 If you can, open `site/index.html` and the changed page to look at the result.
 
@@ -104,3 +118,4 @@ Commit, push the branch and open a pull request. In the description, write one o
 | Version | Date | Type | Change |
 |---|---|---|---|
 | 1.0 | 2026-12-01 | Major | Created: routine-edit recipes, the build check and the pull-request handoff. |
+| 1.1 | 2026-12-12 | Minor | Added the events recipe: edit `src/data/events.json`, then build. |

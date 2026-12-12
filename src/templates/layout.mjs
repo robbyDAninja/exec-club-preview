@@ -7,7 +7,7 @@ import { icon } from './icons.mjs';
 const FONTS =
   'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap';
 
-// Main navigation: the seven public sections (home is the logo link).
+// Main navigation. Home is the logo link.
 // "Visit a meeting" is the last item and is styled as the header's call to action.
 export const NAV = [
   { key: 'network', label: 'The network', href: '/members/' },
@@ -15,6 +15,7 @@ export const NAV = [
   { key: 'referrals', label: 'How referrals work', href: '/how-referrals-work/' },
   { key: 'resources', label: 'Resource center', href: '/blog/' },
   { key: 'about', label: 'About', href: '/about/' },
+  { key: 'calendar', label: 'Events', href: '/calendar/' },
   { key: 'events', label: 'Visit a meeting', href: '/events/', cta: true },
 ];
 
@@ -111,6 +112,7 @@ ${page.body}
         <h2>Explore</h2>
         <ul>
           <li><a href="${u('/members/')}">The Executive Network</a></li>
+          <li><a href="${u('/calendar/')}">Events</a></li>
           <li><a href="${u('/membership/')}">Membership</a></li>
           <li><a href="${u('/how-referrals-work/')}">How referrals work</a></li>
           <li><a href="${u('/blog/')}">Resource center</a></li>

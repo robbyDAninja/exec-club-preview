@@ -1,7 +1,7 @@
 # Executive Club of Martin County website: instructions for AI assistants
 
-**Version:** 1.0
-**Last updated:** 2026-12-01
+**Version:** 1.1
+**Last updated:** 2026-12-12
 
 This repository is the club's website. This file is the one set of instructions for every AI tool that edits it: Codex reads it directly, and Claude Code reads it through `CLAUDE.md`. Don't copy these rules anywhere else; point to this file.
 
@@ -12,7 +12,7 @@ This repository is the club's website. This file is the one set of instructions 
 
 ## How the site works
 
-- Every fact lives in a data file: `src/data/*.json` for club facts, members, categories, open professions and presenters, and `src/content/` for member page copy and resource center posts (markdown).
+- Every fact lives in a data file: `src/data/*.json` for club facts, members, categories, open professions, presenters and events, and `src/content/` for member page copy and resource center posts (markdown).
 - `node src/build.mjs` turns those files into the finished site in `site/`. It needs Node 18 or newer and nothing else.
 - The look lives in `src/templates/` (page layouts) and `src/assets/css/site.css` (styles). Most requests are data changes; don't touch templates or styles unless asked.
 - There is no server, database or login. Forms are mocked until the club connects real email delivery.
@@ -39,3 +39,4 @@ This repository is the club's website. This file is the one set of instructions 
 | Version | Date | Type | Change |
 |---|---|---|---|
 | 1.0 | 2026-12-01 | Major | Created for the AI-maintained setup: one instruction file for Codex and Claude Code, pointing to the site-maintenance skill. |
+| 1.1 | 2026-12-12 | Minor | Noted that events live in the data files, with the other club facts. |
