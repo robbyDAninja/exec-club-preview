@@ -3,6 +3,26 @@ const svg = (body, view = '0 0 24 24') =>
   `<svg viewBox="${view}" aria-hidden="true" focusable="false">${body}</svg>`;
 const stroke = (d) => svg(`<path d="${d}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`);
 
+// Roosevelt Bridge, Stuart: the US-1 crossing of the St. Lucie, as a long gentle arch.
+// Shape only, drawn to match the public profile (a low crest over the channel, short piers
+// at the shores and taller ones in the middle). Not traced from a photograph.
+const bridgeDeck =
+  'M 0 84 24 83.8 48 83.2 72 82.2 96 80.9 120 79.2 144 77.2 168 74.9 192 72.4 216 69.6 240 66.7 264 63.7 288 60.6 312 57.4 336 54.3 360 51.3 384 48.4 408 45.6 432 43.1 456 40.8 480 38.8 504 37.1 528 35.8 552 34.8 576 34.2 600 34 624 34.2 648 34.8 672 35.8 696 37.1 720 38.8 744 40.8 768 43.1 792 45.6 816 48.4 840 51.3 864 54.3 888 57.4 912 60.6 936 63.7 960 66.7 984 69.6 1008 72.4 1032 74.9 1056 77.2 1080 79.2 1104 80.9 1128 82.2 1152 83.2 1176 83.8 1200 84 L 1200 92 1176 91.8 1152 91.2 1128 90.2 1104 88.9 1080 87.2 1056 85.2 1032 82.9 1008 80.4 984 77.6 960 74.7 936 71.7 912 68.6 888 65.4 864 62.3 840 59.3 816 56.4 792 53.6 768 51.1 744 48.8 720 46.8 696 45.1 672 43.8 648 42.8 624 42.2 600 42 576 42.2 552 42.8 528 43.8 504 45.1 480 46.8 456 48.8 432 51.1 408 53.6 384 56.4 360 59.3 336 62.3 312 65.4 288 68.6 264 71.7 240 74.7 216 77.6 192 80.4 168 82.9 144 85.2 120 87.2 96 88.9 72 90.2 48 91.2 24 91.8 0 92 Z';
+const bridgeLine =
+  'M 0 84 24 83.8 48 83.2 72 82.2 96 80.9 120 79.2 144 77.2 168 74.9 192 72.4 216 69.6 240 66.7 264 63.7 288 60.6 312 57.4 336 54.3 360 51.3 384 48.4 408 45.6 432 43.1 456 40.8 480 38.8 504 37.1 528 35.8 552 34.8 576 34.2 600 34 624 34.2 648 34.8 672 35.8 696 37.1 720 38.8 744 40.8 768 43.1 792 45.6 816 48.4 840 51.3 864 54.3 888 57.4 912 60.6 936 63.7 960 66.7 984 69.6 1008 72.4 1032 74.9 1056 77.2 1080 79.2 1104 80.9 1128 82.2 1152 83.2 1176 83.8 1200 84';
+const bridgePiers = [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100]
+  .map((x) => {
+    const y = 84 - 50 * (0.5 * (1 + Math.cos(2 * Math.PI * (x / 1200 - 0.5)))) + 8;
+    return `<line x1="${x}" y1="${y.toFixed(1)}" x2="${x}" y2="100"/>`;
+  })
+  .join('');
+
+export const rooseveltBridge = `<svg class="hero-bridge" viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+  <g class="piers">${bridgePiers}</g>
+  <path class="deck" d="${bridgeDeck}"/>
+  <path class="rail" d="${bridgeLine}"/>
+</svg>`;
+
 export const icon = {
   arrow: stroke('M5 12h13M13 6l6 6-6 6'),
   prev: stroke('M15 6l-6 6 6 6'),

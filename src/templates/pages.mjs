@@ -1,7 +1,7 @@
 // One function per page type. Each returns { path, nav, title, description, body }.
 // `ctx` carries the data (club, members, posts, ...) and `ctx.u`, the URL helper for that page.
 import { esc, val, ph, callName } from '../lib/html.mjs';
-import { icon } from './icons.mjs';
+import { icon, rooseveltBridge } from './icons.mjs';
 import { logoImg } from './layout.mjs';
 import {
   porthole, pageHero, memberCard, availableCard, postCard, postType, POST_TYPES,
@@ -66,7 +66,9 @@ export function home(ctx) {
   const body = `
 <section class="hero on-dark" aria-labelledby="hero-title">
   <div class="hero-sky">
-    <div class="hero-sun" aria-hidden="true"><span class="hero-marlin"></span></div>
+    <div class="hero-sun" aria-hidden="true"></div>
+    ${rooseveltBridge}
+    <span class="hero-marlin" aria-hidden="true"></span>
     <div class="wrap hero-copy">
       <h1 id="hero-title">Stuart's Wednesday breakfast for business referrals.</h1>
       <p class="lede">The Executive Club of Martin County is a group of local owners and pros who market and promote one another's businesses. One member per profession, every Wednesday morning.</p>

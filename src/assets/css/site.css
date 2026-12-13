@@ -270,7 +270,8 @@ hr { border: 0; border-top: 1px solid var(--sand-300); margin: 2rem 0; }
 .hand { font-family: var(--font-display); font-style: italic; color: var(--gold-700); font-size: 1.45rem; line-height: 1.3; }
 .lede { font-size: clamp(1.125rem, 0.9vw + 0.95rem, 1.3rem); color: #2c3d52; max-width: 44ch; }
 
-/* ---------- Home hero: first light ---------- */
+/* ---------- Home hero: first light ----------
+   Sunrise over the St. Lucie, with the Roosevelt Bridge's gentle arch on the horizon. */
 .hero { position: relative; background: var(--navy-950); text-align: center; isolation: isolate; }
 .hero::after {
   content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
@@ -303,14 +304,34 @@ hr { border: 0; border-top: 1px solid var(--sand-300); margin: 2rem 0; }
   transform: translate(-50%, 42%);
   animation: sun-rise 2.6s cubic-bezier(0.16, 0.7, 0.2, 1) both;
 }
-/* The club's own marlin, cut from the logo file, leaping in front of the sun. */
+/* The club's own marlin, cut from the logo file, leaping in front of the sun.
+   It sits above the bridge so the arch can cross the sun without covering the fish.
+   The offset matches the old placement inside the sun (left -3.7%, top 14.7%, width 88%). */
 .hero-marlin {
-  position: absolute; left: -3.7%; top: 14.7%; width: 88%; aspect-ratio: 480 / 236;
+  position: absolute; z-index: 2; pointer-events: none;
+  left: calc(50% - var(--sun) * 0.537); bottom: 0; width: calc(var(--sun) * 0.88); aspect-ratio: 480 / 236;
   background: var(--navy-900);
   -webkit-mask: url("../img/club-logo-480.png") center top / 100% auto no-repeat;
   mask: url("../img/club-logo-480.png") center top / 100% auto no-repeat;
+  animation: marlin-rise 2.6s cubic-bezier(0.16, 0.7, 0.2, 1) both;
 }
 @keyframes sun-rise { from { transform: translate(-50%, 96%); } }
+@keyframes marlin-rise { from { transform: translateY(calc(var(--sun) * 0.54)); } }
+
+/* Roosevelt Bridge: a long gentle arch on the horizon, navy against the sunrise.
+   The deck is one smooth crest (higher over the channel, low at the edges).
+   Piers are shortest at the shores. The curve stretches with the viewport;
+   pier and rail strokes stay a fixed weight. */
+.hero-bridge {
+  position: absolute; z-index: 1; left: 0; bottom: 0; display: block; pointer-events: none;
+  width: 100%; height: clamp(62px, 16.5vw, 80px);
+}
+@media (min-width: 700px) {
+  .hero-bridge { height: clamp(88px, 13vw, 128px); }
+}
+.hero-bridge .piers { stroke: var(--navy-950); stroke-width: 3.5; stroke-linecap: butt; vector-effect: non-scaling-stroke; }
+.hero-bridge .deck { fill: var(--navy-950); }
+.hero-bridge .rail { fill: none; stroke: var(--dawn); stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 
 .hero-water {
   position: relative; z-index: 2;

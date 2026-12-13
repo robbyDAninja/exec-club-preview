@@ -55,7 +55,7 @@ Deep navy and champagne gold on warm ivory, with serif headlines. The club's mar
 
 The look is called "first light", because the club meets at 7:45 AM:
 
-- **Home page hero:** a sunrise over the water, drawn in CSS with no photos. The marlin in front of the sun is cut from the club's own logo file. The sun rises once when the page loads, and stays still for visitors who ask for reduced motion.
+- **Home page hero:** a sunrise over the water, drawn in CSS with no photos. The horizon is the Roosevelt Bridge's long, gentle arch (the US-1 bridge in Stuart), drawn as a silhouette from the public profile, not from a photograph. The marlin in front of the sun is cut from the club's own logo file. The sun and the marlin rise once when the page loads, and stay still for visitors who ask for reduced motion.
 - **Seating chart:** one ruled cell per profession, with open seats in gold.
 - **Breakfast menu:** how a Wednesday works, set as a printed menu card. One pen stroke crosses out "fines and penalties".
 - **Inner pages:** each page header is a navy sky with the sun just showing at the edge.
