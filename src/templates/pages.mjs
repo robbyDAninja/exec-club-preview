@@ -69,7 +69,7 @@ export function home(ctx) {
   <div class="hero-sky">
     <div class="hero-sun" aria-hidden="true"><span class="hero-marlin"></span></div>
     <div class="wrap hero-copy">
-      <h1 id="hero-title">Stuart's Wednesday breakfast for business referrals.</h1>
+      <h1 id="hero-title">What do you get when you cross a snowman with a vampire? Frostbite.</h1>
       <p class="lede">The Executive Club of Martin County is a group of local owners and pros who market and promote one another's businesses. One member per profession, every Wednesday morning.</p>
       <div class="actions">
         <a class="btn btn-gold" href="${u('/members/')}">Explore our network</a>
