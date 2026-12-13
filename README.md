@@ -3,7 +3,7 @@
 
 # Executive Club of Martin County: website preview
 
-A static, mobile-first preview of a new site for the Executive Club of Martin County. It has 42 pages in eight sections: home, **The Executive Network** (the member directory, with a landing page and inquiry form for each of the 19 members), **Events** (a static list of gatherings), **Visit a meeting** (with a guest request form), **Membership**, **How referrals work**, the **Resource center** (articles, presentation recaps and member spotlights by industry), and **About and leadership**. It also has contact, code of conduct, presentations, a "What's new vs. today's site" page for leadership, and a 404 page.
+A static, mobile-first preview of a new site for the Executive Club of Martin County. It has 42 pages in eight sections: home, **The Executive Network** (the member directory, with a landing page and inquiry form for each of the 20 members), **Events** (a static list of gatherings), **Visit a meeting** (with a guest request form), **Membership**, **How referrals work**, the **Resource center** (articles, presentation recaps and member spotlights by industry), and **About and leadership**. It also has contact, code of conduct, presentations, a "What's new vs. today's site" page for leadership, and a 404 page.
 
 Every page has `<meta name="robots" content="noindex">` and a visible **Preview** badge. Forms are mocked: they say "This is a preview" and send nothing.
 

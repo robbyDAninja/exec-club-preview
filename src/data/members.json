@@ -55,6 +55,19 @@
       "keywords": ["hr", "human resources", "staffing", "hiring", "recruiting"]
     },
     {
+      "slug": "robby-higgins",
+      "name": "Robby Higgins",
+      "business": "Bridge Ninja",
+      "category": "AI & automation",
+      "group": "money-business",
+      "title": "Founder",
+      "town": "Stuart",
+      "website": "https://bridge.ninja",
+      "websiteLabel": "bridge.ninja",
+      "websiteNote": null,
+      "keywords": ["ai", "automation", "ai assistant", "websites", "small business"]
+    },
+    {
       "slug": "chuck-geary",
       "name": "Chuck Geary",
       "business": "Geary Law Firm",
