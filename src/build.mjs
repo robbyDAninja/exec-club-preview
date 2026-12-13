@@ -9,6 +9,7 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, existsSync
 import { dirname, join, resolve, relative, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseFrontMatter, renderMarkdown, wordCount } from './lib/markdown.mjs';
+import { describeEvent } from './lib/events.mjs';
 import { layout } from './templates/layout.mjs';
 import * as P from './templates/pages.mjs';
 
@@ -24,6 +25,8 @@ const members = membersFile.members;
 const open = readJSON('data/open-professions.json');
 const presenters = readJSON('data/presenters.json');
 const whatsNewData = readJSON('data/whats-new.json');
+const eventsFile = readJSON('data/events.json');
+const events = eventsFile.events;
 
 const categoriesBySlug = Object.fromEntries(categories.map((c) => [c.slug, c]));
 const membersBySlug = Object.fromEntries(members.map((m) => [m.slug, m]));
@@ -73,6 +76,16 @@ for (const row of [...presenters.upcoming, ...presenters.past]) {
   if (row.member && !membersBySlug[row.member]) problems.push(`presenters.json: unknown member "${row.member}"`);
   if (row.recap && !postsBySlug[row.recap]) problems.push(`presenters.json: unknown recap post "${row.recap}"`);
 }
+if (!Array.isArray(events)) {
+  problems.push('events.json: "events" must be a list');
+} else {
+  events.forEach((event, i) => {
+    if (!describeEvent(event)) {
+      const name = event && event.title ? `"${event.title}"` : `item ${i + 1}`;
+      problems.push(`events.json: ${name} needs a title, a time, and either "weekly" (a day name, such as "Wednesday") or "date" (YYYY-MM-DD), but not both. "place", if you set it, is a place name.`);
+    }
+  });
+}
 if (problems.length) {
   console.error('Data problems:\n  ' + problems.join('\n  '));
   process.exit(1);
@@ -88,7 +101,7 @@ const makeU = (path, absolute = false) => (target) => {
   return absolute ? target : relRoot(path) + target.replace(/^\//, '');
 };
 
-const base = { club, categories, categoriesBySlug, members, membersBySlug, membersMeta: membersFile, groupOf, open, presenters, posts, postsBySlug, postsByAuthor, memberContent, whatsNewData, year: new Date().getFullYear() };
+const base = { club, categories, categoriesBySlug, members, membersBySlug, membersMeta: membersFile, groupOf, open, presenters, posts, postsBySlug, postsByAuthor, memberContent, whatsNewData, events, year: new Date().getFullYear() };
 
 // Each entry: the output path (needed first, so links can be made relative) and how to render it.
 const jobs = [
@@ -97,6 +110,7 @@ const jobs = [
   ['code-of-conduct/index.html', (c) => P.conduct(c)],
   ['membership/index.html', (c) => P.membership(c)],
   ['events/index.html', (c) => P.events(c)],
+  ['calendar/index.html', (c) => P.calendarPage(c)],
   ['how-referrals-work/index.html', (c) => P.referrals(c)],
   ['presenters/index.html', (c) => P.presentersPage(c)],
   ['members/index.html', (c) => P.directory(c)],
@@ -171,7 +185,7 @@ for (const path of written) {
 }
 
 console.log(`Built ${written.length} pages into ${relative(process.cwd(), OUT) || OUT}`);
-console.log(`  ${members.length} members (${Object.keys(memberContent).length} with page copy), ${posts.length} posts, ${categories.length} resource center categories`);
+console.log(`  ${members.length} members (${Object.keys(memberContent).length} with page copy), ${posts.length} posts, ${categories.length} resource center categories, ${Array.isArray(events) ? events.length : 0} events`);
 if (errors.length) {
   console.error(`\n${errors.length} check(s) failed:\n  ` + errors.join('\n  '));
   process.exit(1);

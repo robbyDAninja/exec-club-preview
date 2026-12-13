@@ -1,9 +1,9 @@
-**Version:** 2.3
+**Version:** 2.4
 **Last updated:** 2026-12-13
 
 # Executive Club of Martin County: website preview
 
-A static, mobile-first preview of a new site for the Executive Club of Martin County. It has 41 pages in seven sections: home, **The Executive Network** (the member directory, with a landing page and inquiry form for each of the 19 members), **Visit a meeting** (with a guest request form), **Membership**, **How referrals work**, the **Resource center** (articles, presentation recaps and member spotlights by industry), and **About and leadership**. It also has contact, code of conduct, presentations, a "What's new vs. today's site" page for leadership, and a 404 page.
+A static, mobile-first preview of a new site for the Executive Club of Martin County. It has 42 pages in eight sections: home, **The Executive Network** (the member directory, with a landing page and inquiry form for each of the 19 members), **Events** (a static list of gatherings), **Visit a meeting** (with a guest request form), **Membership**, **How referrals work**, the **Resource center** (articles, presentation recaps and member spotlights by industry), and **About and leadership**. It also has contact, code of conduct, presentations, a "What's new vs. today's site" page for leadership, and a 404 page.
 
 Every page has `<meta name="robots" content="noindex">` and a visible **Preview** badge. Forms are mocked: they say "This is a preview" and send nothing.
 
@@ -17,7 +17,8 @@ Every page has `<meta name="robots" content="noindex">` and a visible **Preview*
 Volunteers change the site by asking an AI (Codex in ChatGPT, or Claude Code), which edits the data files and opens a pull request for an admin to approve.
 
 - `AGENTS.md`: the rules every AI follows. `CLAUDE.md` imports it, so Codex and Claude Code read the same file.
-- `.agents/skills/site-maintenance/SKILL.md`: how to add or update a member, a member page, a post, the presenter schedule and the club's facts. `.claude/skills` links to the same folder. If a copy of this folder loses that link, recreate it with `ln -s ../.agents/skills .claude/skills`.
+- `.agents/skills/site-maintenance/SKILL.md`: how to add or update a member, a member page, a post, the presenter schedule, the club's facts, and events. `.claude/skills` links to the same folder. If a copy of this folder loses that link, recreate it with `ln -s ../.agents/skills .claude/skills`.
+- Events are a list in `src/data/events.json`. The Events page shows that list in order. A weekly event sets `weekly` to a day name; a one-day event sets `date` to `YYYY-MM-DD`. Leave off any detail the club has not supplied.
 - `ONBOARDING.md`: for club admins. It covers who owns what, adding a volunteer, and how a change goes from request to preview to live.
 
 A person can follow the same skill file by hand. Edit the data, then run the build.
@@ -81,7 +82,7 @@ ONBOARDING.md        for club admins: ownership, volunteers, approvals
 package.json         npm run build / npm run serve (no dependencies)
 site/                the built site (generated; deploy this folder)
 src/build.mjs        the build plus its checks
-src/data/            club, members, categories, open professions, presenters, what's new
+src/data/            club, members, categories, open professions, presenters, events, what's new
 src/content/         posts/*.md and members/*.md
 src/templates/       layout, pages, components, icons
 src/assets/          css/site.css, js/site.js, img/ (club logo)
@@ -97,3 +98,4 @@ src/static/          favicon.svg, _headers, _redirects
 | 2.1 | 2026-12-01 | Minor | Made it fit a public repository: removed internal file and approval references (they live in BUILD-LOG.md, which stays out of the repository). |
 | 2.2 | 2026-12-01 | Minor | "First light" design pass: sunrise hero with the club's marlin, ruled seating chart, printed breakfast menu, navy member banner, gold closing band. Two typefaces instead of four. Same pages, facts and checks. |
 | 2.3 | 2026-12-13 | Minor | Noted three planned pieces that are not built yet: an expansion of AGENTS.md, a meeting index, and notes for every meeting with an article and video only for real presentations. |
+| 2.4 | 2026-12-13 | Minor | Added a static Events page. Gatherings are edited in `src/data/events.json`. |
