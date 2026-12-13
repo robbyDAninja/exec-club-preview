@@ -1,5 +1,5 @@
-**Version:** 2.2
-**Last updated:** 2026-12-01
+**Version:** 2.3
+**Last updated:** 2026-12-13
 
 # Executive Club of Martin County: website preview
 
@@ -63,6 +63,14 @@ The look is called "first light", because the club meets at 7:45 AM:
 
 Small capitals are used only for real labels: the logo lockup, table headers, footer columns and the two hero credits.
 
+## Planned, not built yet
+
+These three pieces are planned only. The workflows are still being worked out, and nothing should be built until they're decided.
+
+- **Agent instructions.** `AGENTS.md` is already at the root of this repository. The plan is to expand that file, not add a new one, so any AI maintaining the site reads it first. The expansion would cover where the folders live, how things are named, and a short checklist before a change is published, so a non-technical volunteer such as Susie can keep the site up through her own AI.
+- **A meeting index.** One JSON file, or possibly one file per year, would give each meeting a shared id: the date plus a short name, for example `2026-12-09-year-end-panel`. That id would link the meeting's notes, recap posts, videos and attendance logs. No such file exists yet.
+- **Notes, articles and videos.** Every meeting would get notes. An article and a video would be added only when someone gives a real presentation. This way of working is not in place yet.
+
 ## Files
 
 ```
@@ -88,3 +96,4 @@ src/static/          favicon.svg, _headers, _redirects
 | 2.0 | 2026-12-01 | Major | Friday polish: Sergio's seven sections and naming, navy and gold, local logo. Editing instructions moved to AGENTS.md and the site-maintenance skill (one source); added ONBOARDING.md and the Git deploy path. |
 | 2.1 | 2026-12-01 | Minor | Made it fit a public repository: removed internal file and approval references (they live in BUILD-LOG.md, which stays out of the repository). |
 | 2.2 | 2026-12-01 | Minor | "First light" design pass: sunrise hero with the club's marlin, ruled seating chart, printed breakfast menu, navy member banner, gold closing band. Two typefaces instead of four. Same pages, facts and checks. |
+| 2.3 | 2026-12-13 | Minor | Noted three planned pieces that are not built yet: an expansion of AGENTS.md, a meeting index, and notes for every meeting with an article and video only for real presentations. |
