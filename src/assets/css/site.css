@@ -797,4 +797,3 @@ a.chip-link[aria-current="page"] .n { color: #d7e2ef; }
 @media print {
   .site-header, .preview-bar, .site-footer, .form-card { display: none; }
 }
-.hero-sky { background: #ff1493; }
