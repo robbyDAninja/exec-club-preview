@@ -1,6 +1,7 @@
 // Tiny, dependency-free front matter + markdown reader.
 // Supported markdown: ## and ### headings, paragraphs, - lists, 1. lists,
 // **bold**, *italic*, [links](url), and > blockquotes. That's all the posts need.
+// One raw HTML block is allowed: a <video ...>...</video> with no blank lines inside.
 // Links that start with "/" are site links; the build rewrites them per page.
 
 import { esc } from './html.mjs';
@@ -54,7 +55,10 @@ export function renderMarkdown(md, link = (h) => h) {
   for (const block of blocks) {
     const lines = block.split('\n');
     const heading = block.match(/^(#{2,3})\s+(.*)$/);
-    if (heading && lines.length === 1) {
+    if (/^<video[\s>][\s\S]*<\/video>$/.test(block.trim())) {
+      // Site paths in src, poster and href start with "/" and are made relative like any other link.
+      html.push(block.trim().replace(/\b(src|poster|href)="(\/[^"]*)"/g, (_, attr, path) => attr + '="' + link(path) + '"'));
+    } else if (heading && lines.length === 1) {
       const level = heading[1].length;
       html.push(`<h${level}>${inline(heading[2], link)}</h${level}>`);
     } else if (lines.every((l) => /^\s*-\s+/.test(l))) {
