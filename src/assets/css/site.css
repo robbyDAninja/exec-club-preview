@@ -423,6 +423,8 @@ a.seat:hover .seat-who, a.seat:focus-visible .seat-who { color: var(--gold-200);
 }
 .porthole-lg { width: 7.5rem; height: 7.5rem; font-size: 2.7rem; box-shadow: inset 0 0 0 1px var(--gold-600), 0 0 0 6px var(--paper), 0 0 0 7px var(--gold-200); }
 .porthole-sm { width: 2.5rem; height: 2.5rem; font-size: 0.95rem; }
+.porthole.has-photo { overflow: hidden; }
+.porthole img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 
 /* ---------- Spotlight ---------- */
 .spotlight { position: relative; }

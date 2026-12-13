@@ -2,8 +2,11 @@
 import { esc, ph, initials, callName } from '../lib/html.mjs';
 import { icon } from './icons.mjs';
 
-export const porthole = (member, group, size = '') =>
-  `<span class="porthole ${size} c-${group?.color || 'navy'}" aria-hidden="true">${esc(initials(member.name))}</span>`;
+// Shows the member's photo when members.json has a "photo" (a path under src/assets, e.g. img/members/<slug>.jpg); otherwise their initials.
+export const porthole = (member, group, size = '', u = null) =>
+  member.photo && u
+    ? `<span class="porthole has-photo ${size} c-${group?.color || 'navy'}"><img src="${u('/assets/' + member.photo)}" width="400" height="400" alt="${esc(member.name)}" loading="lazy" decoding="async"></span>`
+    : `<span class="porthole ${size} c-${group?.color || 'navy'}" aria-hidden="true">${esc(initials(member.name))}</span>`;
 
 export function pageHero({ eyebrow, title, lede, crumbs = [], u, extra = '' }) {
   const crumbHtml = crumbs.length
@@ -32,7 +35,7 @@ export function memberCard(member, group, u) {
     : `<span class="muted" style="align-self:center;font-size:.92rem">${ph('Website link — to confirm')}</span>`;
   return `<li class="card member-card" data-member-card data-group="${esc(group.slug)}" data-search="${esc(search)}">
   <div class="member-top">
-    ${porthole(member, group)}
+    ${porthole(member, group, '', u)}
     <div>
       <h3><a href="${u(`/members/${member.slug}/`)}" style="text-decoration:none;color:inherit">${esc(member.name)}</a></h3>
       <p class="member-biz">${esc(member.business)}</p>
@@ -79,7 +82,7 @@ export function postCard(post, ctx) {
   <div class="post-tags">${post.sample !== false ? '<span class="tag tag-sample">Sample post</span>' : ''}<a class="tag" href="${u(`/blog/category/${cat.slug}/`)}">${esc(cat.name)}</a></div>
   <h3><a href="${u(`/blog/${post.slug}/`)}">${esc(post.title)}</a></h3>
   <p>${esc(post.excerpt)}</p>
-  <p class="post-byline">${porthole(author, ctx.groupOf(author), 'porthole-sm')}<span><strong>${esc(author.name)}</strong><br>${esc(author.business)}</span></p>
+  <p class="post-byline">${porthole(author, ctx.groupOf(author), 'porthole-sm', u)}<span><strong>${esc(author.name)}</strong><br>${esc(author.business)}</span></p>
 </article>`;
 }
 
