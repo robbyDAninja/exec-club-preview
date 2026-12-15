@@ -853,7 +853,7 @@ ${pageHero({
     </ul>
     ${categoryChips(ctx, null)}
     <h2 class="sr-only">Posts</h2>
-    <div class="grid grid-3 mt-2">${[...posts].sort((a, b) => a.order - b.order).map((p) => postCard(p, ctx)).join('')}</div>
+    <div class="grid grid-3 mt-2"><article class="card post-card"><p class="post-type">Video</p><h3><a href="${u('/blog/dont-wait-till-january/')}">Don't Wait Till January — video</a></h3><p>Watch the December 9 breakfast panel, with notes below.</p></article>${[...posts].sort((a, b) => a.order - b.order).map((p) => postCard(p, ctx)).join('')}</div>
     ${posts.some((p) => p.sample !== false) ? '<p class="muted mt-1"><strong>Posts marked "Sample" were written to show the format.</strong> Real posts start with real presentations.</p>' : ''}
   </div>
 </section>
