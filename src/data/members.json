@@ -1,9 +1,10 @@
 {
   "_source": "content/MEMBERS.md, the club's public directory as read Nov 30, 2026. Public business facts only: no emails, phones, or street addresses. To add a member, copy one object and edit it. A landing page is generated for every member automatically.",
-  "_fields": "slug (URL name), name, business, category (as listed), group (a slug from categories.json), title (or null), town, website (full URL or null), websiteLabel, websiteNote (or null), keywords (search helpers, never shown)",
+  "_fields": "slug (URL name), photo (optional: a square headshot in src/assets/img/members, written as img/members/<slug>.jpg), name, business, category (as listed), group (a slug from categories.json), title (or null), town, website (full URL or null), websiteLabel, websiteNote (or null), keywords (search helpers, never shown)",
   "members": [
     {
       "slug": "sergio-nativi",
+      "photo": "img/members/sergio-nativi.jpg",
       "name": "Sergio Nativi",
       "business": "Certified Payroll Advisors",
       "category": "Payroll services",
@@ -17,6 +18,7 @@
     },
     {
       "slug": "charles-heath",
+      "photo": "img/members/charles-heath.jpg",
       "name": "Charles Heath",
       "business": "Charles E. Heath, CPA, P.A.",
       "category": "Accounting",
@@ -30,6 +32,7 @@
     },
     {
       "slug": "sam-bruning",
+      "photo": "img/members/sam-bruning.jpg",
       "name": "Sam Bruning",
       "business": "Southern Magnolia Investment Management",
       "category": "Financial planning",
@@ -55,7 +58,21 @@
       "keywords": ["hr", "human resources", "staffing", "hiring", "recruiting"]
     },
     {
+      "slug": "robby-higgins",
+      "name": "Robby Higgins",
+      "business": "Bridge Ninja",
+      "category": "AI & automation",
+      "group": "money-business",
+      "title": "Founder",
+      "town": "Stuart",
+      "website": "https://bridge.ninja",
+      "websiteLabel": "bridge.ninja",
+      "websiteNote": null,
+      "keywords": ["ai", "automation", "ai assistant", "websites", "small business"]
+    },
+    {
       "slug": "chuck-geary",
+      "photo": "img/members/chuck-geary.jpg",
       "name": "Chuck Geary",
       "business": "Geary Law Firm",
       "category": "Attorney – accident",
@@ -82,6 +99,7 @@
     },
     {
       "slug": "kristi-pitts",
+      "photo": "img/members/kristi-pitts.jpg",
       "name": "Kristi Pitts, Esq.",
       "business": "The Law Offices of Kristi Pitts, PLLC",
       "category": "Attorney – estate planning/probate",
@@ -95,6 +113,7 @@
     },
     {
       "slug": "doug-banks",
+      "photo": "img/members/doug-banks.jpg",
       "name": "Doug Banks",
       "business": "JLB Home Inspections",
       "category": "Home inspection",
@@ -108,6 +127,7 @@
     },
     {
       "slug": "billy-dean",
+      "photo": "img/members/billy-dean.jpg",
       "name": "Billy Dean",
       "business": "Specialty Wiring LLC",
       "category": "Electrician",
@@ -121,6 +141,7 @@
     },
     {
       "slug": "ben-sell",
+      "photo": "img/members/ben-sell.jpg",
       "name": "Ben Sell",
       "business": "Ben's Pest Control LLC",
       "category": "Pest control",
@@ -134,6 +155,7 @@
     },
     {
       "slug": "john-samiotis",
+      "photo": "img/members/john-samiotis.jpg",
       "name": "John Samiotis",
       "business": "John Samiotis Painting",
       "category": "Residential & commercial painting",
@@ -186,6 +208,7 @@
     },
     {
       "slug": "nannette-walsh",
+      "photo": "img/members/nannette-walsh.jpg",
       "name": "Nannette Walsh",
       "business": "ONE Sotheby's International Realty",
       "category": "Realtor",
@@ -199,6 +222,7 @@
     },
     {
       "slug": "michael-bartolotta",
+      "photo": "img/members/michael-bartolotta.jpg",
       "name": "Michael Bartolotta",
       "business": "Annie-Mac Home Mortgage",
       "category": "Mortgages",
@@ -225,6 +249,7 @@
     },
     {
       "slug": "paul-boss",
+      "photo": "img/members/paul-boss.jpg",
       "name": "Dr. Paul Boss",
       "business": "Complete Care Chiropractic & Wellness",
       "category": "Neuro integration / chiropractor",

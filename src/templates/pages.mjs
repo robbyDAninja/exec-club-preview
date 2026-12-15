@@ -38,7 +38,7 @@ export function home(ctx) {
     .map((mm, i) => {
       const g = groupOf(mm);
       return `<div class="spot-slide spot-card on-dark${i === 0 ? ' is-active' : ''}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${members.length}: ${esc(mm.name)}">
-  <div>${porthole(mm, g, 'porthole-lg')}</div>
+  <div>${porthole(mm, g, 'porthole-lg', u)}</div>
   <div>
     <span class="tag">${esc(cap(mm.category))}</span>
     <h3>${esc(mm.name)}</h3>
@@ -748,7 +748,7 @@ export function memberPage(member, ctx) {
   <div class="wrap">
     <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="${u('/members/')}">The Executive Network</a></li><li><a href="${u(`/members/?group=${g.slug}`)}">${esc(g.name)}</a></li><li><span aria-current="page">${esc(member.name)}</span></li></ol></nav>
     <div class="member-head">
-      <div>${porthole(member, g, 'porthole-lg')}<span class="photo-note">Photo or illustration to come</span></div>
+      <div>${porthole(member, g, 'porthole-lg', u)}${member.photo ? '' : '<span class="photo-note">Photo or illustration to come</span>'}</div>
       <div>
         <span class="tag">${esc(cap(member.category))}</span>
         <h1>${esc(member.name)}</h1>
@@ -774,7 +774,7 @@ export function memberPage(member, ctx) {
       ${aboutBlock}
       <h2>Meet ${esc(who)}</h2>
       <div class="bio">
-        ${porthole(member, g, 'porthole-sm')}
+        ${porthole(member, g, 'porthole-sm', u)}
         <div>${bio}</div>
       </div>
       <h2>Services</h2>
@@ -943,7 +943,7 @@ export function postPage(post, ctx) {
         ${post.sample !== false ? `<div class="sample-note"><span><strong>Sample post.</strong> Written to show the format and voice. Not written or reviewed by ${esc(author.name)}.</span></div>` : ''}
         ${post.html}
         <aside class="author-card" aria-label="About the author">
-          ${porthole(author, groupOf(author))}
+          ${porthole(author, groupOf(author), '', u)}
           <div>
             <p><strong>${esc(author.name)}</strong>, ${esc(author.business)}</p>
             <p class="muted">${esc(cap(author.category))}, ${esc(author.town)}</p>
