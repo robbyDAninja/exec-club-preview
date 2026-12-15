@@ -4,6 +4,7 @@ import { describeEvent, formatIsoDate } from '../lib/events.mjs';
 import { esc, val, ph, callName } from '../lib/html.mjs';
 import { icon } from './icons.mjs';
 import { logoImg } from './layout.mjs';
+import { homeLiveEditHead } from './live-edit-home.mjs';
 import {
   porthole, pageHero, memberCard, availableCard, postCard, postType, POST_TYPES,
   inquiryForm, guestForm, contactForm, seatChecker, seatData,
@@ -195,7 +196,7 @@ export function home(ctx) {
     title: '',
     description: "Stuart's weekly business-referral breakfast club. One member per profession, every Wednesday at 7:45 AM at Berry Fresh Café. Find a trusted local pro or visit as a guest.",
     body,
-    head: `<script type="application/ld+json">${JSON.stringify(ld)}</script>`,
+    head: `<script type="application/ld+json">${JSON.stringify(ld)}</script>\n${homeLiveEditHead}`,
   };
 }
 
