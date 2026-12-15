@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, existsSync
 import { dirname, join, resolve, relative, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseFrontMatter, renderMarkdown, wordCount } from './lib/markdown.mjs';
-import { describeEvent } from './lib/events.mjs';
+import { describeEvent, formatIsoDate } from './lib/events.mjs';
 import { layout } from './templates/layout.mjs';
 import * as P from './templates/pages.mjs';
 
@@ -27,6 +27,8 @@ const presenters = readJSON('data/presenters.json');
 const whatsNewData = readJSON('data/whats-new.json');
 const eventsFile = readJSON('data/events.json');
 const events = eventsFile.events;
+const panelsFile = readJSON('data/panels.json');
+const panels = panelsFile.panels;
 
 const categoriesBySlug = Object.fromEntries(categories.map((c) => [c.slug, c]));
 const membersBySlug = Object.fromEntries(members.map((m) => [m.slug, m]));
@@ -86,6 +88,26 @@ if (!Array.isArray(events)) {
     }
   });
 }
+if (!Array.isArray(panels)) {
+  problems.push('panels.json: "panels" must be a list');
+} else {
+  const panelSlugs = new Set();
+  panels.forEach((panel, i) => {
+    const name = panel && panel.slug ? `"${panel.slug}"` : `item ${i + 1}`;
+    if (!panel || !slugOk(panel.slug)) problems.push(`panels.json: ${name} needs a lowercase-with-dashes slug`);
+    else if (panelSlugs.has(panel.slug)) problems.push(`panels.json: duplicate slug "${panel.slug}"`);
+    else panelSlugs.add(panel.slug);
+    const post = panel && postsBySlug[panel.post];
+    if (!post) problems.push(`panels.json: ${name} points at an unknown post "${panel && panel.post}"`);
+    else if (!formatIsoDate(post.date)) problems.push(`panels.json: ${name} uses post "${post.slug}", which needs a real date (YYYY-MM-DD)`);
+    else if (!/<video[\s>][\s\S]*<\/video>/.test(post.md)) problems.push(`panels.json: ${name} uses post "${post.slug}", which has no video`);
+    if (!panel || typeof panel.notes !== 'string' || !panel.notes.startsWith('/assets/') || panel.notes.includes('..')) {
+      problems.push(`panels.json: ${name} needs "notes" set to a file under /assets/`);
+    } else if (!existsSync(join(SRC, panel.notes.replace(/^\//, '')))) {
+      problems.push(`panels.json: ${name} notes file "${panel.notes}" is not in src/assets`);
+    }
+  });
+}
 if (problems.length) {
   console.error('Data problems:\n  ' + problems.join('\n  '));
   process.exit(1);
@@ -101,7 +123,7 @@ const makeU = (path, absolute = false) => (target) => {
   return absolute ? target : relRoot(path) + target.replace(/^\//, '');
 };
 
-const base = { club, categories, categoriesBySlug, members, membersBySlug, membersMeta: membersFile, groupOf, open, presenters, posts, postsBySlug, postsByAuthor, memberContent, whatsNewData, events, year: new Date().getFullYear() };
+const base = { club, categories, categoriesBySlug, members, membersBySlug, membersMeta: membersFile, groupOf, open, presenters, posts, postsBySlug, postsByAuthor, memberContent, whatsNewData, events, panels, year: new Date().getFullYear() };
 
 // Each entry: the output path (needed first, so links can be made relative) and how to render it.
 const jobs = [
@@ -111,6 +133,7 @@ const jobs = [
   ['membership/index.html', (c) => P.membership(c)],
   ['events/index.html', (c) => P.events(c)],
   ['calendar/index.html', (c) => P.calendarPage(c)],
+  ...(Array.isArray(panels) ? panels : []).map((panel) => [`panels/${panel.slug}/index.html`, (c) => P.panelPage(panel, c)]),
   ['how-referrals-work/index.html', (c) => P.referrals(c)],
   ['presenters/index.html', (c) => P.presentersPage(c)],
   ['members/index.html', (c) => P.directory(c)],
@@ -185,7 +208,7 @@ for (const path of written) {
 }
 
 console.log(`Built ${written.length} pages into ${relative(process.cwd(), OUT) || OUT}`);
-console.log(`  ${members.length} members (${Object.keys(memberContent).length} with page copy), ${posts.length} posts, ${categories.length} resource center categories, ${Array.isArray(events) ? events.length : 0} events`);
+console.log(`  ${members.length} members (${Object.keys(memberContent).length} with page copy), ${posts.length} posts, ${categories.length} resource center categories, ${Array.isArray(events) ? events.length : 0} events, ${Array.isArray(panels) ? panels.length : 0} panels`);
 if (errors.length) {
   console.error(`\n${errors.length} check(s) failed:\n  ` + errors.join('\n  '));
   process.exit(1);

@@ -1,6 +1,6 @@
 // One function per page type. Each returns { path, nav, title, description, body }.
 // `ctx` carries the data (club, members, posts, ...) and `ctx.u`, the URL helper for that page.
-import { describeEvent } from '../lib/events.mjs';
+import { describeEvent, formatIsoDate } from '../lib/events.mjs';
 import { esc, val, ph, callName } from '../lib/html.mjs';
 import { icon } from './icons.mjs';
 import { logoImg } from './layout.mjs';
@@ -550,7 +550,8 @@ ${pageHero({
     ${list}
     ${foot}
   </div>
-</section>`;
+</section>
+${panelRecordings(ctx)}`;
 
   return {
     path: 'calendar/index.html',
@@ -914,12 +915,144 @@ ${pageHero({
   };
 }
 
+function panelRecordings(ctx) {
+  const { u, panels = [], postsBySlug } = ctx;
+  const cards = panels
+    .map((panel) => {
+      const post = postsBySlug[panel.post];
+      const when = post && formatIsoDate(post.date);
+      if (!post || !when) return '';
+      return `<article class="event">
+  <div class="event-when">
+    <p class="eyebrow">Breakfast panel</p>
+    <p class="event-when-line">${esc(when.headline)}</p>
+  </div>
+  <div class="event-main">
+    <h2><a href="${u(`/panels/${panel.slug}/`)}">${esc(post.title)}</a></h2>
+    <p>${esc(post.excerpt)}</p>
+    <p class="mb-0"><a class="btn btn-primary" href="${u(`/panels/${panel.slug}/`)}">Play the video</a></p>
+  </div>
+</article>`;
+    })
+    .join('');
+  if (!cards) return '';
+  return `<section class="section section-white" aria-labelledby="recordings-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="recordings-title">Panel recording</h2>
+      <p>Play a breakfast panel here, then read the article or the meeting notes.</p>
+    </div>
+    <div class="event-list">${cards}</div>
+  </div>
+</section>`;
+}
+
+/** The video block from a rendered post, sized for the panel stage. */
+function stageVideo(html, label) {
+  const match = html.match(/<video\b[\s\S]*?<\/video>/);
+  if (!match) return '';
+  let tag = match[0].replace(/\sstyle="[^"]*"/, '');
+  if (!/\bplaysinline\b/.test(tag)) tag = tag.replace('<video', '<video playsinline');
+  if (!/\bclass="/.test(tag)) tag = tag.replace('<video', '<video class="panel-video"');
+  else tag = tag.replace(/class="/, 'class="panel-video ');
+  if (!/\bwidth="/.test(tag)) tag = tag.replace('<video', '<video width="1280" height="720"');
+  if (!/\baria-label="/.test(tag)) tag = tag.replace('<video', `<video aria-label="${label}"`);
+  return tag;
+}
+
+function withoutVideo(html) {
+  return html.replace(/<video\b[\s\S]*?<\/video>\s*/, '');
+}
+
+export function panelPage(panel, ctx) {
+  const { u, postsBySlug, membersBySlug, categoriesBySlug, groupOf } = ctx;
+  const post = postsBySlug[panel.post];
+  const author = membersBySlug[post.author];
+  const cat = categoriesBySlug[post.category];
+  const when = formatIsoDate(post.date);
+  const who = callName(author.name);
+  const notes = u(panel.notes);
+  const body = `
+<article class="panel-page">
+  <div class="panel-stage">
+    <div class="panel-frame">
+      ${stageVideo(post.html, esc(`${post.title}. Breakfast panel, ${when.long}.`))}
+    </div>
+  </div>
+  <header class="panel-head">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><ol>
+        <li><a href="${u('/calendar/')}">Events</a></li>
+        <li><span aria-current="page">${esc(post.title)}</span></li>
+      </ol></nav>
+      <p class="eyebrow">Breakfast panel</p>
+      <h1>${esc(post.title)}</h1>
+      <p class="lede">${esc(post.excerpt)}</p>
+      <div class="post-meta mt-1">
+        <a class="tag" href="${u(`/blog/category/${cat.slug}/`)}">${esc(cat.name)}</a>
+        <span>By ${memberLink(author, u)}, ${esc(author.business)}</span>
+        <span>Presented at the club: ${esc(when.long)}</span>
+        <span><a href="${u(`/blog/${post.slug}/`)}">Article in the resource center</a></span>
+      </div>
+    </div>
+  </header>
+  <div class="section panel-body">
+    <div class="wrap panel-docs">
+      <fieldset class="panel-picks">
+        <legend>Also on this page</legend>
+        <div class="chips">
+          <span class="chip">
+            <input type="radio" name="panel-doc" id="show-article" checked>
+            <label for="show-article">The article</label>
+          </span>
+          <span class="chip">
+            <input type="radio" name="panel-doc" id="show-notes">
+            <label for="show-notes">Meeting notes</label>
+          </span>
+        </div>
+      </fieldset>
+      <div class="panel-doc pane-article" id="article">
+        <h2 class="sr-only">The article</h2>
+        <div class="prose post-body">
+          ${withoutVideo(post.html)}
+          <aside class="author-card" aria-label="About the author">
+            ${porthole(author, groupOf(author), '', u)}
+            <div>
+              <p><strong>${esc(author.name)}</strong>, ${esc(author.business)}</p>
+              <p class="muted">${esc(cap(author.category))}, ${esc(author.town)}</p>
+              <p class="mt-1"><a href="${u(`/members/${author.slug}/`)}">View ${esc(who)}'s page</a> <span aria-hidden="true">/</span> <a href="${u(`/members/${author.slug}/#inquiry`)}">Send ${esc(who)} an inquiry</a></p>
+            </div>
+          </aside>
+        </div>
+      </div>
+      <div class="panel-doc pane-notes" id="notes">
+        <h2>Meeting notes</h2>
+        <p>Year-end planning panel notes from the ${esc(when.headline)} breakfast, compiled by Robby Higgins, Bridge Ninja.</p>
+        <p><a class="btn btn-primary" href="${notes}">Read the panel notes (PDF)</a></p>
+        <object class="notes-frame" data="${notes}" type="application/pdf" aria-label="Year-end panel notes, ${esc(when.long)}">
+          <p><a href="${notes}">Read the panel notes (PDF)</a></p>
+        </object>
+      </div>
+    </div>
+  </div>
+</article>`;
+  return {
+    path: `panels/${panel.slug}/index.html`,
+    nav: 'calendar',
+    title: post.title,
+    description: post.excerpt,
+    body,
+  };
+}
+
 export function postPage(post, ctx) {
-  const { u, membersBySlug, categoriesBySlug, groupOf, posts } = ctx;
+  const { u, membersBySlug, categoriesBySlug, groupOf, posts, panels = [] } = ctx;
   const author = membersBySlug[post.author];
   const cat = categoriesBySlug[post.category];
   const who = callName(author.name);
   const more = posts.filter((p) => p.slug !== post.slug).slice(0, 2);
+  const presented = formatIsoDate(post.date);
+  const panel = panels.find((item) => item.post === post.slug);
   const body = `
 <article>
   ${pageHero({
@@ -932,9 +1065,10 @@ export function postPage(post, ctx) {
       ${post.sample !== false ? '<span class="tag tag-sample">Sample post</span>' : ''}
       <a class="tag" href="${u(`/blog/category/${cat.slug}/`)}">${esc(cat.name)}</a>
       <span>By ${memberLink(author, u)}, ${esc(author.business)}</span>
-      <span>${val(post.date)}</span>
+      <span>${presented ? esc(presented.headline) : val(post.date)}</span>
       <span>${post.minutes} min read</span>
-      ${post.recap ? `<span>Presented at the club: ${ph('Date TBD')}</span>` : ''}
+      ${post.recap ? `<span>Presented at the club: ${presented ? esc(presented.long) : ph('Date TBD')}</span>` : ''}
+      ${panel ? `<span><a href="${u(`/panels/${panel.slug}/`)}">Play the video on its own page</a></span>` : ''}
     </div>`,
   })}
   <div class="section">
