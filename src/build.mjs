@@ -171,6 +171,7 @@ copyDir(join(SRC, 'assets'), join(OUT, 'assets'));
 copyFileSync(join(SRC, 'static/favicon.svg'), join(OUT, 'favicon.svg'));
 copyFileSync(join(SRC, 'static/_headers'), join(OUT, '_headers'));
 copyFileSync(join(SRC, 'static/_redirects'), join(OUT, '_redirects'));
+copyFileSync(join(SRC, 'static/_routes.json'), join(OUT, '_routes.json'));
 
 /* ---------- Checks ---------- */
 const errors = [];
@@ -201,6 +202,17 @@ for (const path of written) {
     if (!existsSync(join(OUT, resolved))) { errors.push(`${path}: broken ${attr} "${raw}"`); continue; }
     if (hash && resolved.endsWith('.html') && idsOf[resolved] && !idsOf[resolved].has(hash)) errors.push(`${path}: missing anchor "${raw}"`);
   }
+}
+
+try {
+  const routes = JSON.parse(readFileSync(join(OUT, '_routes.json'), 'utf8'));
+  const include = Array.isArray(routes.include) ? routes.include : [];
+  const exclude = Array.isArray(routes.exclude) ? routes.exclude : [];
+  if (routes.version !== 1 || include.length !== 1 || include[0] !== '/live-edit/*' || exclude.length !== 0) {
+    errors.push('_routes.json must invoke Pages Functions only on /live-edit/* so the rest of the site stays static');
+  }
+} catch {
+  errors.push('_routes.json is missing or is not valid JSON');
 }
 
 console.log(`Built ${written.length} pages into ${relative(process.cwd(), OUT) || OUT}`);
