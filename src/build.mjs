@@ -101,11 +101,6 @@ if (!Array.isArray(panels)) {
     if (!post) problems.push(`panels.json: ${name} points at an unknown post "${panel && panel.post}"`);
     else if (!formatIsoDate(post.date)) problems.push(`panels.json: ${name} uses post "${post.slug}", which needs a real date (YYYY-MM-DD)`);
     else if (!/<video[\s>][\s\S]*<\/video>/.test(post.md)) problems.push(`panels.json: ${name} uses post "${post.slug}", which has no video`);
-    if (!panel || typeof panel.notes !== 'string' || !panel.notes.startsWith('/assets/') || panel.notes.includes('..')) {
-      problems.push(`panels.json: ${name} needs "notes" set to a file under /assets/`);
-    } else if (!existsSync(join(SRC, panel.notes.replace(/^\//, '')))) {
-      problems.push(`panels.json: ${name} notes file "${panel.notes}" is not in src/assets`);
-    }
   });
 }
 if (problems.length) {
@@ -193,6 +188,7 @@ for (const path of written) {
   if (/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(t)) errors.push(`${path}: contains an email address`);
   if (/\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b/.test(t)) errors.push(`${path}: contains a phone number`);
   if (/<img[^>]+src="(https?:)?\/\//i.test(html)) errors.push(`${path}: an image is loaded from another site; store it in src/assets/img instead`);
+  if (html.includes('Exec-Club-Year-End-Panel-Notes-2026-12-09.pdf')) errors.push(`${path}: links to the year-end panel notes PDF`);
 }
 for (const path of written) {
   if (path === '404.html') continue; // root-absolute links, checked by the server

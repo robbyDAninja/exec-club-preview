@@ -1,10 +1,9 @@
 {
-  "_how_to_edit": "Each object is a video-first page at /panels/<slug>/. \"post\" is the resource center recap that already contains the video. \"notes\" is a PDF already in src/assets. The page plays that video first, then offers the article and these notes. Do not add a panel until the post, the video and the notes file all exist.",
+  "_how_to_edit": "Each object is a video-first page at /panels/<slug>/. \"post\" is the resource center recap that already contains the video. The page plays that video first, then shows the article. Do not add a panel until the post and its video exist. Do not link the year-end panel notes PDF from a page.",
   "panels": [
     {
       "slug": "dont-wait-till-january",
-      "post": "dont-wait-till-january",
-      "notes": "/assets/downloads/Exec-Club-Year-End-Panel-Notes-2026-12-09.pdf"
+      "post": "dont-wait-till-january"
     }
   ]
 }
