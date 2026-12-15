@@ -827,3 +827,47 @@ a.chip-link[aria-current="page"] .n { color: #d7e2ef; }
 @media print {
   .site-header, .preview-bar, .site-footer, .form-card { display: none; }
 }
+
+/* Static backup of the homepage live-edit pink. The hero exists only on the home page,
+   so other pages stay as they are. Delete this block to restore the original look. */
+body:has(.hero),
+body:has(.hero) .preview-bar,
+body:has(.hero) .site-header,
+body:has(.hero) .site-nav.is-open,
+body:has(.hero) .hero,
+body:has(.hero) .hero-sky,
+body:has(.hero) .hero-water,
+body:has(.hero) .section,
+body:has(.hero) .section-navy,
+body:has(.hero) .section-white,
+body:has(.hero) .section-sand,
+body:has(.hero) .closing,
+body:has(.hero) .site-footer {
+  background: #ff69b4;
+  background-image: none;
+}
+body:has(.hero) .preview-bar,
+body:has(.hero) .preview-bar a,
+body:has(.hero) .on-dark,
+body:has(.hero) .on-dark h1,
+body:has(.hero) .on-dark h2,
+body:has(.hero) .on-dark h3,
+body:has(.hero) .on-dark .lede,
+body:has(.hero) .on-dark a:not(.btn),
+body:has(.hero) .hero .credit,
+body:has(.hero) .hero .credit-main,
+body:has(.hero) .hero .credit-label,
+body:has(.hero) .section-navy,
+body:has(.hero) .section-navy h2,
+body:has(.hero) .section-navy h3,
+body:has(.hero) .section-navy .section-head p,
+body:has(.hero) .section-navy a:not(.btn),
+body:has(.hero) .site-footer,
+body:has(.hero) .site-footer a,
+body:has(.hero) .site-footer h2,
+body:has(.hero) .footer-mark .a,
+body:has(.hero) .footer-mark .b,
+body:has(.hero) .btn-ghost-light {
+  color: #102536;
+}
+body:has(.hero) .btn-ghost-light { border-color: #102536; }
