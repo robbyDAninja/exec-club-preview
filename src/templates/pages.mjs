@@ -940,7 +940,7 @@ function panelRecordings(ctx) {
   <div class="wrap">
     <div class="section-head">
       <h2 id="recordings-title">Panel recording</h2>
-      <p>Play a breakfast panel here, then read the article or the meeting notes.</p>
+      <p>Play a breakfast panel here, then read the article.</p>
     </div>
     <div class="event-list">${cards}</div>
   </div>
@@ -971,7 +971,6 @@ export function panelPage(panel, ctx) {
   const cat = categoriesBySlug[post.category];
   const when = formatIsoDate(post.date);
   const who = callName(author.name);
-  const notes = u(panel.notes);
   const body = `
 <article class="panel-page">
   <div class="panel-stage">
@@ -997,41 +996,18 @@ export function panelPage(panel, ctx) {
     </div>
   </header>
   <div class="section panel-body">
-    <div class="wrap panel-docs">
-      <fieldset class="panel-picks">
-        <legend>Also on this page</legend>
-        <div class="chips">
-          <span class="chip">
-            <input type="radio" name="panel-doc" id="show-article" checked>
-            <label for="show-article">The article</label>
-          </span>
-          <span class="chip">
-            <input type="radio" name="panel-doc" id="show-notes">
-            <label for="show-notes">Meeting notes</label>
-          </span>
-        </div>
-      </fieldset>
-      <div class="panel-doc pane-article" id="article">
+    <div class="wrap">
+      <div class="prose post-body">
         <h2 class="sr-only">The article</h2>
-        <div class="prose post-body">
-          ${withoutVideo(post.html)}
-          <aside class="author-card" aria-label="About the author">
-            ${porthole(author, groupOf(author), '', u)}
-            <div>
-              <p><strong>${esc(author.name)}</strong>, ${esc(author.business)}</p>
-              <p class="muted">${esc(cap(author.category))}, ${esc(author.town)}</p>
-              <p class="mt-1"><a href="${u(`/members/${author.slug}/`)}">View ${esc(who)}'s page</a> <span aria-hidden="true">/</span> <a href="${u(`/members/${author.slug}/#inquiry`)}">Send ${esc(who)} an inquiry</a></p>
-            </div>
-          </aside>
-        </div>
-      </div>
-      <div class="panel-doc pane-notes" id="notes">
-        <h2>Meeting notes</h2>
-        <p>Year-end planning panel notes from the ${esc(when.headline)} breakfast, compiled by Robby Higgins, Bridge Ninja.</p>
-        <p><a class="btn btn-primary" href="${notes}">Read the panel notes (PDF)</a></p>
-        <object class="notes-frame" data="${notes}" type="application/pdf" aria-label="Year-end panel notes, ${esc(when.long)}">
-          <p><a href="${notes}">Read the panel notes (PDF)</a></p>
-        </object>
+        ${withoutVideo(post.html)}
+        <aside class="author-card" aria-label="About the author">
+          ${porthole(author, groupOf(author), '', u)}
+          <div>
+            <p><strong>${esc(author.name)}</strong>, ${esc(author.business)}</p>
+            <p class="muted">${esc(cap(author.category))}, ${esc(author.town)}</p>
+            <p class="mt-1"><a href="${u(`/members/${author.slug}/`)}">View ${esc(who)}'s page</a> <span aria-hidden="true">/</span> <a href="${u(`/members/${author.slug}/#inquiry`)}">Send ${esc(who)} an inquiry</a></p>
+          </div>
+        </aside>
       </div>
     </div>
   </div>

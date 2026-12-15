@@ -84,6 +84,4 @@ You've got about three weeks. Sergio said the thing I'd tape to the fridge:
 - **Estate planning:** Kristi Pitts, Esq., The Law Offices of Kristi Pitts, PLLC, kristipittslaw.com
 - **Payroll:** Sergio Nativi, Certified Payroll Advisors, LLC, certifiedpayrolladvisors.com
 
-**[Read the panel notes](/assets/downloads/Exec-Club-Year-End-Panel-Notes-2026-12-09.pdf)** (PDF)
-
 *This is a recap of a panel discussion, not tax, legal or financial advice. Quotes are lightly edited from a recording. The rules above have income limits and exceptions, and they change. Talk to a professional about your own situation. Written by Robby Higgins, Bridge Ninja.*

@@ -786,7 +786,7 @@ a.chip-link[aria-current="page"] .n { color: #d7e2ef; }
 
 /* ---------- Panel page ----------
    The video is the first thing, sized to the space under the preview bar and header
-   so the player is on screen on a phone and a laptop. Article and notes sit below it. */
+   so the player is on screen on a phone and a laptop. The article sits below it. */
 .panel-stage {
   background: var(--navy-950);
   padding: 0.7rem var(--gutter) 0.85rem;
@@ -811,22 +811,6 @@ a.chip-link[aria-current="page"] .n { color: #d7e2ef; }
 .panel-head h1 { font-size: clamp(1.85rem, 2vw + 1rem, 2.75rem); max-width: 18ch; }
 .panel-head .lede { margin-bottom: 0.25rem; }
 .panel-body.section { padding-top: 1.15rem; }
-.panel-picks { border: 0; margin: 0; padding: 0; min-width: 0; }
-.panel-picks legend { font-weight: 700; margin-bottom: 0.55rem; padding: 0; }
-.panel-doc { margin-top: 1.35rem; }
-.panel-docs:has(#show-article:checked) .pane-notes { display: none; }
-.panel-docs:has(#show-notes:checked) .pane-article { display: none; }
-.notes-frame { display: none; border: 0; }
-@media (min-width: 800px) {
-  .notes-frame {
-    display: block;
-    width: 100%;
-    height: min(72vh, 52rem);
-    margin-top: 0.35rem;
-    border: 1px solid var(--sand-300);
-    background: var(--paper);
-  }
-}
 
 /* ---------- Utilities ---------- */
 .mt-0 { margin-top: 0; }
