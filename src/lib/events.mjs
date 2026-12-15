@@ -19,6 +19,17 @@ function dateParts(iso) {
   return { weekday: WEEKDAYS[date.getUTCDay()], month: MONTHS[month - 1], day, year };
 }
 
+/** A real YYYY-MM-DD date, or null when the value is missing or a placeholder. */
+export function formatIsoDate(iso) {
+  const parts = dateParts(typeof iso === 'string' ? iso.trim() : '');
+  if (!parts) return null;
+  return {
+    ...parts,
+    long: `${parts.weekday}, ${parts.month} ${parts.day}, ${parts.year}`,
+    headline: `${parts.month} ${parts.day}, ${parts.year}`,
+  };
+}
+
 /**
  * @param {object} event
  * @returns {{ title: string, time: string, when: string, kicker: string, headline: string, weekly: boolean, place: string } | null}
