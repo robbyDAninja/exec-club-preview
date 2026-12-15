@@ -1,6 +1,7 @@
-// Homepage-only hook for the one-tap pink demo.
+// Homepage-only hook for the pink switch.
 // The rules are inline, not in site.css: /assets/* is cached for an hour, and a
 // refresh has to pick up the pink rules even when that stylesheet is still cached.
+// Pink stays after a refresh. This script never turns it off on its own.
 // .hero-marlin and the logo image are intentionally left alone.
 
 export const homeLiveEditHead = `
@@ -53,28 +54,19 @@ export const homeLiveEditHead = `
   var root = document.documentElement;
   var theme = document.querySelector('meta[name="theme-color"]');
   var themeWas = theme ? theme.getAttribute('content') : '#102536';
-  var timer = 0;
-  function clearPink() {
+  function apply(pink) {
+    if (pink === true) {
+      root.setAttribute('data-live-edit', 'pink');
+      if (theme) theme.setAttribute('content', '#ff69b4');
+      return;
+    }
     root.removeAttribute('data-live-edit');
     if (theme) theme.setAttribute('content', themeWas);
-    if (timer) { clearTimeout(timer); timer = 0; }
-  }
-  function showPink(ms) {
-    root.setAttribute('data-live-edit', 'pink');
-    if (theme) theme.setAttribute('content', '#ff69b4');
-    if (timer) clearTimeout(timer);
-    timer = setTimeout(clearPink, ms);
   }
   function pull() {
     fetch('/live-edit/state', { cache: 'no-store', credentials: 'omit' })
       .then(function (r) { return r && r.ok ? r.json() : null; })
-      .then(function (s) {
-        if (!s || s.pink !== true || typeof s.remaining !== 'number' || s.remaining <= 0 || s.remaining > 45000) {
-          clearPink();
-          return;
-        }
-        showPink(s.remaining);
-      })
+      .then(function (s) { apply(!!(s && s.pink === true)); })
       .catch(function () {});
   }
   pull();

@@ -1,5 +1,5 @@
-**Version:** 2.4
-**Last updated:** 2026-12-13
+**Version:** 2.5
+**Last updated:** 2026-12-15
 
 # Executive Club of Martin County: website preview
 
@@ -40,6 +40,23 @@ Publishing is an admin decision. Nothing in this repository publishes on its own
 - **Direct upload (no Git):** run the build, then upload the `site/` folder in Cloudflare → Workers & Pages → Create → Pages → Upload assets.
 
 `site/_headers` adds `X-Robots-Tag: noindex` to every response as a second lock on noindex. `site/_redirects` sends today's `/our-members` and `/event-calendar` links to the new pages, and adds the short addresses `/network`, `/visit` and `/resources`. There's deliberately no `robots.txt` "Disallow", because crawlers have to fetch a page to see its noindex.
+
+## Homepage pink demo
+
+The homepage background can be turned hot pink for a live demonstration, and it stays pink until someone turns it off. There is no timer.
+
+Robby asks Chief. Chief runs one command from a server. Plain curl is enough. Either GET or POST works, and running the same command again does the same thing. Everyone refreshes the homepage to see it. When the demo is over, Robby asks Chief to turn it off, Chief runs the off command, and everyone refreshes again.
+
+```
+curl https://exec-club-preview.pages.dev/live-edit/<token>/on
+curl https://exec-club-preview.pages.dev/live-edit/<token>/off
+```
+
+On prints `{"ok":true,"pink":true}`. Off prints `{"ok":true,"pink":false}`. The token is the private value already chosen for this demo. It is not written in this repository.
+
+Opening `/live-edit/<token>` by itself only shows whether pink is on. It does not turn pink on or off, so a saved home-screen link cannot flip it. `/live-edit/state` is what the homepage reads on refresh. That response is not cached.
+
+The flag is one small file, `live-edit/homepage-pink.json`, in the existing R2 bucket `exec-club-media` (Pages binding `EXEC_CLUB_MEDIA`). The preview deployment uses that same bucket as production, so curling `/on` on a preview URL turns the production homepage pink too. Use the production URLs above, and do not try the switch on a preview link.
 
 ## Stack and why
 
@@ -86,7 +103,8 @@ src/data/            club, members, categories, open professions, presenters, ev
 src/content/         posts/*.md and members/*.md
 src/templates/       layout, pages, components, icons
 src/assets/          css/site.css, js/site.js, img/ (club logo)
-src/static/          favicon.svg, _headers, _redirects
+src/static/          favicon.svg, _headers, _redirects, _routes.json
+functions/           Pages Functions for the pink on/off switch
 ```
 
 ---
@@ -99,3 +117,4 @@ src/static/          favicon.svg, _headers, _redirects
 | 2.2 | 2026-12-01 | Minor | "First light" design pass: sunrise hero with the club's marlin, ruled seating chart, printed breakfast menu, navy member banner, gold closing band. Two typefaces instead of four. Same pages, facts and checks. |
 | 2.3 | 2026-12-13 | Minor | Noted three planned pieces that are not built yet: an expansion of AGENTS.md, a meeting index, and notes for every meeting with an article and video only for real presentations. |
 | 2.4 | 2026-12-13 | Minor | Added a static Events page. Gatherings are edited in `src/data/events.json`. |
+| 2.5 | 2026-12-15 | Minor | Homepage pink demo stays on until Chief turns it off. No timer. |
