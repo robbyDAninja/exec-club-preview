@@ -1,22 +1,17 @@
-// One-tap live-edit demo. A phone hits a private URL, the homepage background
-// goes hot pink for 30 seconds, then the timestamp expires and the color is gone.
-// Nothing is stored in git, and a dead phone cannot leave the site pink: every
-// read compares "until" to the clock and ignores anything further out than 45 seconds.
+// Homepage pink switch. Chief turns it on or off with curl. It stays that way
+// until the other call. There is no timer and no expiry.
 //
-// Where the timestamp lives, first match wins:
-//   1. R2 binding EXEC_CLUB_MEDIA (bucket exec-club-media) — same answer everywhere
-//   2. KV binding LIVE_EDIT — fast; the same Cloudflare location sees it immediately
-//   3. The colo cache — no binding required; the room has to share a Cloudflare location
+// The flag is one object in the R2 bucket exec-club-media (Pages binding
+// EXEC_CLUB_MEDIA): live-edit/homepage-pink.json, shaped {"pink": true|false}.
+// Preview and production share that bucket, so either URL changes both sites.
+// A leftover {"until": ...} object from the old 30-second demo is ignored.
 //
-// Set the Pages env var LIVE_EDIT_TOKEN to replace the baked token. When it is set,
-// the hash below is ignored. The token itself is not in this repository.
+// Set the Pages env var LIVE_EDIT_TOKEN to replace the baked token. When it is
+// set, the hash below is ignored. The token itself is not in this repository.
 
-export const PINK_MS = 30_000;
-export const MAX_WINDOW_MS = 45_000;
 export const BAKED_TOKEN_SHA256 = '46ad68c507c42a3a7059cfe7d5528a5972b8e9be97429e9910fad66cf8f21ea8';
 
 const R2_KEY = 'live-edit/homepage-pink.json';
-const KV_KEY = 'homepage-pink';
 
 export const NO_STORE_HEADERS = {
   'cache-control': 'no-store, max-age=0',
@@ -29,27 +24,6 @@ export const NO_STORE_HEADERS = {
   'referrer-policy': 'no-referrer',
 };
 
-export function evaluate(until, now = Date.now()) {
-  const n = typeof until === 'number' ? until : Number(until);
-  if (!Number.isFinite(n)) return { pink: false, until: null };
-  const remaining = n - now;
-  if (remaining <= 0 || remaining > MAX_WINDOW_MS) return { pink: false, until: null };
-  return { pink: true, until: n };
-}
-
-export function memoryStore() {
-  let until = null;
-  return {
-    kind: 'memory',
-    async read() {
-      return until;
-    },
-    async write(next) {
-      until = next;
-    },
-  };
-}
-
 function isR2Bucket(value) {
   return !!value
     && typeof value.get === 'function'
@@ -58,122 +32,43 @@ function isR2Bucket(value) {
     && typeof value.createMultipartUpload === 'function';
 }
 
-function isKvNamespace(value) {
-  return !!value
-    && typeof value.get === 'function'
-    && typeof value.put === 'function'
-    && typeof value.list === 'function'
-    && typeof value.createMultipartUpload !== 'function'
-    && typeof value.head !== 'function';
+export function hasR2(env) {
+  return isR2Bucket(env && env.EXEC_CLUB_MEDIA);
 }
 
-export function storeKind(env) {
-  if (env && isR2Bucket(env.EXEC_CLUB_MEDIA)) return 'r2';
-  if (env && isKvNamespace(env.LIVE_EDIT)) return 'kv';
-  return 'cache';
-}
-
-function r2Store(bucket) {
+export function openStore(env) {
+  if (!hasR2(env)) return null;
+  const bucket = env.EXEC_CLUB_MEDIA;
   return {
     kind: 'r2',
     async read() {
       const obj = await bucket.get(R2_KEY);
-      if (!obj) return null;
+      if (!obj) return false;
       const data = await obj.json();
-      return data && data.until;
+      return !!(data && data.pink === true);
     },
-    async write(until) {
-      await bucket.put(R2_KEY, JSON.stringify({ until }), {
+    async write(pink) {
+      await bucket.put(R2_KEY, JSON.stringify({ pink: pink === true }), {
         httpMetadata: { contentType: 'application/json' },
       });
     },
   };
 }
 
-function kvStore(kv) {
-  return {
-    kind: 'kv',
-    async read() {
-      const raw = await kv.get(KV_KEY);
-      if (!raw) return null;
-      try {
-        const data = JSON.parse(raw);
-        return data && data.until;
-      } catch {
-        return null;
-      }
-    },
-    async write(until) {
-      // The key disappears on its own. The timestamp is what ends the pink at 30 seconds.
-      await kv.put(KV_KEY, JSON.stringify({ until }), { expirationTtl: 120 });
-    },
-  };
-}
-
-function cacheKey(request) {
-  const url = new URL(request.url);
-  url.pathname = '/__live-edit-store';
-  url.search = '';
-  url.hash = '';
-  return new Request(url.toString(), { method: 'GET' });
-}
-
-function cacheStore(request) {
-  const key = cacheKey(request);
-  return {
-    kind: 'cache',
-    async read() {
-      const hit = await caches.default.match(key);
-      if (!hit) return null;
-      const data = await hit.json();
-      return data && data.until;
-    },
-    async write(until) {
-      const body = JSON.stringify({ until });
-      await caches.default.put(key, new Response(body, {
-        status: 200,
-        headers: {
-          'content-type': 'application/json',
-          'cache-control': 'public, max-age=60',
-        },
-      }));
-    },
-  };
-}
-
-export function openStore(env, request) {
-  const kind = storeKind(env);
-  if (kind === 'r2') return r2Store(env.EXEC_CLUB_MEDIA);
-  if (kind === 'kv') return kvStore(env.LIVE_EDIT);
-  return cacheStore(request);
-}
-
-export async function readState(store, now = Date.now()) {
-  let until = null;
+export async function readPink(store) {
   try {
-    until = await store.read();
+    return (await store.read()) === true;
   } catch {
-    until = null;
+    return false;
   }
-  const state = evaluate(until, now);
-  return {
-    pink: state.pink,
-    until: state.until,
-    remaining: state.pink ? state.until - now : 0,
-    store: store.kind,
-  };
 }
 
-export async function armPink(store, now = Date.now()) {
-  const until = now + PINK_MS;
-  await store.write(until);
-  const state = await readState(store, now);
-  if (!state.pink || state.until !== until) {
-    const err = new Error('The pink window did not stick');
-    err.code = 'STORE';
-    throw err;
-  }
-  return state;
+export async function setPink(store, pink) {
+  const want = pink === true;
+  await store.write(want);
+  const got = await readPink(store);
+  if (got !== want) throw new Error('The pink flag did not stick');
+  return got;
 }
 
 function timingSafeEqual(a, b) {
@@ -199,17 +94,95 @@ export async function tokenMatches(provided, env) {
   return timingSafeEqual(given, expected);
 }
 
-// GET shows the phone page and does not write. POST is the only way to arm.
-// `open` runs only for POST, so a preview fetch of the URL cannot start the clock.
-export async function decide(method, token, env, open) {
+export function tokenFrom(params) {
+  const raw = params && params.token;
+  if (Array.isArray(raw)) return raw.join('');
+  return typeof raw === 'string' ? raw : '';
+}
+
+// status reads. on and off write. A wrong token never opens the store.
+// GET and POST do the same thing, so plain curl works. Calling on twice,
+// or off twice, leaves the same flag.
+export async function control(action, method, token, env, open) {
   if (!(await tokenMatches(token, env || {}))) return { type: 'missing' };
-  if (method === 'GET') return { type: 'page' };
-  if (method !== 'POST') return { type: 'method' };
-  const store = await open();
-  try {
-    const state = await armPink(store);
-    return { type: 'armed', state, store: store.kind };
-  } catch {
-    return { type: 'failed', store: store.kind };
+  if (method !== 'GET' && method !== 'POST') return { type: 'method' };
+  if (!hasR2(env)) {
+    if (action === 'status') return { type: 'status', pink: false, store: null };
+    return { type: 'unavailable' };
   }
+  const store = await open();
+  if (action === 'status') return { type: 'status', pink: await readPink(store), store: 'r2' };
+  try {
+    const pink = await setPink(store, action === 'on');
+    return { type: 'set', pink, store: 'r2' };
+  } catch {
+    return { type: 'failed', store: 'r2' };
+  }
+}
+
+function jsonResponse(body, status, extra) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...NO_STORE_HEADERS, 'content-type': 'application/json; charset=utf-8', ...extra },
+  });
+}
+
+function wantsHtml(request) {
+  const accept = (request.headers.get('accept') || '').toLowerCase();
+  const html = accept.indexOf('text/html');
+  if (html === -1) return false;
+  const json = accept.indexOf('application/json');
+  return json === -1 || html < json;
+}
+
+function statusPage(pink) {
+  const word = pink ? 'on' : 'off';
+  const bg = pink ? '#ff69b4' : '#f7f5ef';
+  const page = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Cache-Control" content="no-store">
+<title>Pink is ${word}</title>
+</head>
+<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:${bg};color:#102536;font-family:system-ui,sans-serif">
+<main style="width:min(28rem,calc(100% - 2.4rem));padding:2.5rem 0">
+<span style="display:inline-block;background:#c5aa73;color:#142538;font-weight:700;font-size:0.75rem;letter-spacing:0.08em;text-transform:uppercase;padding:0.2rem 0.45rem;border-radius:3px">Preview</span>
+<h1 style="font-family:Georgia,serif;font-weight:500;font-size:2.4rem;margin:0.8rem 0">Pink is ${word}</h1>
+<p style="font-size:1.2rem;line-height:1.45">Opening this page does not change the homepage.</p>
+<p><a href="/" rel="noreferrer" style="color:#102536;font-weight:700">Look at the homepage</a></p>
+</main>
+</body>
+</html>`;
+  return new Response(page, {
+    status: 200,
+    headers: { ...NO_STORE_HEADERS, 'content-type': 'text/html; charset=utf-8' },
+  });
+}
+
+export async function serveControl(action, context) {
+  const decision = await control(
+    action,
+    context.request.method,
+    tokenFrom(context.params),
+    context.env,
+    () => openStore(context.env),
+  );
+  if (decision.type === 'missing') return jsonResponse({ ok: false }, 404);
+  if (decision.type === 'method') {
+    return new Response(JSON.stringify({ ok: false }), {
+      status: 405,
+      headers: { ...NO_STORE_HEADERS, 'content-type': 'application/json; charset=utf-8', allow: 'GET, POST' },
+    });
+  }
+  if (decision.type === 'unavailable') return jsonResponse({ ok: false, pink: false }, 503);
+  if (decision.type === 'failed') return jsonResponse({ ok: false, pink: false }, 500);
+  if (decision.type === 'status') {
+    if (wantsHtml(context.request)) return statusPage(decision.pink);
+    return jsonResponse({ pink: decision.pink });
+  }
+  return jsonResponse({ ok: true, pink: decision.pink }, 200, { 'x-live-edit-store': decision.store });
 }
